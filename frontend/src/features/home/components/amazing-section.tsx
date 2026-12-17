@@ -8,32 +8,36 @@ import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 /**
- * Time-limited offers: a full-width graphite band (the only dark moment on the page) with an intro column
- * and the product slider beside it. The `dark` scope re-themes everything inside, whatever the page theme.
+ * Time-limited offers: a warm accent panel with a frosted intro column and light product cards that pop against it.
  */
 export function AmazingSection({ products }: { products: ProductListItem[] }) {
   if (products.length === 0) return null;
   return (
-    <section className="dark defer-render full-bleed bg-surface py-14 text-fg lg:py-20">
-      <div className="page-container grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14">
-        <div className="flex flex-col gap-4 border-t border-fg pt-3 lg:self-start">
-          <span className="text-xs font-bold text-fg-muted">N° ۰۳</span>
-          <h2 className="flex items-center gap-3 text-3xl font-black tracking-tight sm:text-4xl">
-            <span aria-hidden className="size-3 rounded-full bg-accent" />
-            {strings.amazing}
-          </h2>
-          <p className="max-w-xs text-sm leading-7 text-fg-muted">{strings.amazingIntro}</p>
-          <p className="text-6xl font-black tracking-tighter tabular-nums">{formatNumber(products.length)}</p>
-          <Link href="/amazing" className="transition-smooth group inline-flex h-12 w-fit items-center gap-3 rounded-full bg-accent px-6 text-sm font-black text-accent-fg hover:brightness-95">
-            {strings.showAll}
-            <ArrowUpLeft className="transition-smooth size-4 group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden />
-          </Link>
+    <section className="defer-render">
+      <div className="relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,var(--accent),color-mix(in_oklab,var(--accent)_62%,var(--signal-ink)))] p-5 text-accent-fg sm:p-8 lg:p-10">
+        <span aria-hidden className="absolute -start-20 -top-24 -z-10 size-80 rounded-full bg-surface-raised/30 blur-3xl" />
+        <span aria-hidden className="absolute -end-16 -bottom-24 -z-10 size-72 rounded-full bg-primary/20 blur-3xl" />
+        <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+          <div className="flex flex-col items-start gap-4 lg:justify-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent-fg/15 bg-surface-raised/35 px-3 py-1 text-xs font-bold backdrop-blur-md">
+              <span aria-hidden className="size-2 rounded-full bg-accent-fg" />
+              {formatNumber(products.length)} {strings.amazingCountLabel}
+            </span>
+            <h2 className="text-4xl leading-tight font-black tracking-tight sm:text-5xl">{strings.amazing}</h2>
+            <p className="max-w-xs text-sm leading-7 font-medium opacity-80">{strings.amazingIntro}</p>
+            <Link href="/amazing" className="transition-smooth group inline-flex h-12 items-center gap-3 rounded-full bg-primary ps-6 pe-4 text-sm font-black text-primary-fg hover:-translate-y-0.5">
+              {strings.showAll}
+              <span className="flex size-7 items-center justify-center rounded-full bg-accent text-accent-fg">
+                <ArrowUpLeft className="size-4" aria-hidden />
+              </span>
+            </Link>
+          </div>
+          <Slider slideClassName="w-44 sm:w-56" className="min-w-0" autoplayMs={4500}>
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </Slider>
         </div>
-        <Slider slideClassName="w-44 sm:w-56" className="min-w-0" autoplayMs={4500}>
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </Slider>
       </div>
     </section>
   );
