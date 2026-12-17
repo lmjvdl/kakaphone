@@ -15,42 +15,38 @@ import { strings } from "@/lib/strings";
 
 const ICON_LINK = "transition-smooth relative flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90";
 
-/** Masthead: a slim notice strip, then logo / inline search / actions, then the category bar (desktop). */
+/** Floating glass bar: logo, category links with hover menus, compact search and actions (desktop); logo, search and menu (mobile). */
 export function Header({ categories }: { categories: CategoryNode[] }) {
   const phone = publicEnv.NEXT_PUBLIC_CONTACT_PHONE;
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-glass backdrop-blur-xl backdrop-saturate-150">
-      <div className="hidden border-b border-border text-xs text-fg-muted lg:block">
-        <div className="page-container flex h-8 items-center justify-between">
-          <span>{strings.mastheadNotice}</span>
-          {phone && (
-            <a href={`tel:${phone}`} dir="ltr" className="transition-smooth flex items-center gap-1.5 font-bold hover:text-fg">
-              <Phone aria-hidden className="size-3" />
-              {phone}
-            </a>
-          )}
-        </div>
-      </div>
-      <div className="border-b border-border lg:border-b-0">
-        <div className="page-container grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[4.5rem] lg:gap-10">
-          <div className="flex items-center gap-1">
+    <header className="sticky top-0 z-30 pt-2 lg:pt-4">
+      <div className="page-container">
+        <div className="glass flex h-14 items-center gap-2 rounded-full ps-2 pe-3 lg:h-16 lg:gap-6 lg:ps-6 lg:pe-4">
+          <div className="flex shrink-0 items-center gap-1">
             <BackButton />
             <div className="lg:hidden">
               <SiteMenu categories={categories} />
             </div>
-            <Link href="/" className="flex items-center gap-2.5" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
-              <Image src="/brand/logo.png" alt="" width={34} height={34} priority className="dark:hidden" />
-              <Image src="/brand/logo-on-dark.png" alt="" width={34} height={34} priority className="hidden dark:block" />
+            <Link href="/" className="flex items-center gap-2.5 ps-1" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
+              <Image src="/brand/logo.png" alt="" width={36} height={36} priority className="rounded-xl dark:hidden" />
+              <Image src="/brand/logo-on-dark.png" alt="" width={36} height={36} priority className="hidden rounded-xl dark:block" />
               <span className="hidden text-xl font-black tracking-tight sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
             </Link>
           </div>
-          <div className="hidden lg:block lg:max-w-xl lg:justify-self-center lg:w-full">
+          <CategoryBar categories={categories} />
+          <div className="ms-auto hidden w-72 shrink-0 2xl:block">
             <SearchField />
           </div>
-          <div className="col-start-3 flex items-center gap-0.5 justify-self-end lg:col-start-auto">
-            <div className="lg:hidden">
+          <div className="ms-auto flex shrink-0 items-center gap-0.5 lg:ms-0">
+            <div className="2xl:hidden">
               <SearchOverlay categories={categories} />
             </div>
+            {phone && (
+              <a href={`tel:${phone}`} dir="ltr" aria-label={phone} className="transition-smooth me-1 hidden h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-fg hover:bg-accent hover:text-accent-fg min-[1700px]:flex">
+                <Phone aria-hidden className="size-4" />
+                {phone}
+              </a>
+            )}
             <div className="hidden lg:block">
               <ThemeToggle />
             </div>
@@ -64,8 +60,6 @@ export function Header({ categories }: { categories: CategoryNode[] }) {
           </div>
         </div>
       </div>
-      <CategoryBar categories={categories} />
-      <div className="hidden h-px bg-border lg:block" />
     </header>
   );
 }

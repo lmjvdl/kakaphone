@@ -29,7 +29,7 @@ export function AmazingSection({ products }: { products: ProductListItem[] }) {
             <ArrowUpLeft className="transition-smooth size-4 group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden />
           </Link>
         </div>
-        <Slider slideClassName="w-44 sm:w-56" autoplayMs={4500}>
+        <Slider slideClassName="w-44 sm:w-56" className="min-w-0" autoplayMs={4500}>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

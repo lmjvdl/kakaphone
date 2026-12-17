@@ -13,15 +13,18 @@ import { publicEnv } from "@/lib/env/public";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
 
-const estedadArabic = localFont({
-  src: [{ path: "../assets/fonts/estedad/estedad-arabic-wght-normal.woff2", weight: "100 900", style: "normal" }],
-  variable: "--font-estedad-ar",
-  display: "swap",
-});
-
-const estedadLatin = localFont({
-  src: [{ path: "../assets/fonts/estedad/estedad-latin-wght-normal.woff2", weight: "100 900", style: "normal" }],
-  variable: "--font-estedad-latin",
+const pelak = localFont({
+  src: [
+    { path: "../assets/fonts/pelak/PelakFA-Thin.woff2", weight: "200", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Light.woff2", weight: "300", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-ExtraBold.woff2", weight: "800", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-pelak",
   display: "swap",
 });
 
@@ -71,7 +74,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const measurementId = publicEnv.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
   const analyticsEnabled = process.env.NODE_ENV === "production" && measurementId !== "";
   return (
-    <html lang="fa" dir="rtl" className={`${estedadArabic.variable} ${estedadLatin.variable}`} suppressHydrationWarning>
+    <html lang="fa" dir="rtl" className={`${pelak.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript nonce={nonce} />
       </head>
