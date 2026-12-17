@@ -5,19 +5,19 @@ from django.core.management.base import BaseCommand
 
 from apps.brands.models import Brand
 from apps.catalog.models import Category
-from apps.catalog.seed_data import BRANDS, CATEGORIES, KIND_BY_SLUG
+from apps.catalog.seed_data import BRANDS, CATEGORIES
 from apps.catalog.services.category import refresh_category_path
 
 
 SEED_MEDIA = Path(__file__).resolve().parents[2] / "seed_media"
-SEED_PNG = SEED_MEDIA / "png"
+SEED_ICONS = SEED_MEDIA / "category-icons"
 SEED_BRANDS = SEED_MEDIA / "brands"
 
 
 def ensure_category(name: str, slug: str, parent: Category | None) -> Category:
     category, _ = Category.objects.get_or_create(slug=slug, defaults={"name": name, "parent": parent})
     if not category.icon:
-        category.icon.save(f"{slug}.png", ContentFile((SEED_PNG / f"{KIND_BY_SLUG[slug]}-titanium.png").read_bytes()), save=True)
+        category.icon.save(f"{slug}.webp", ContentFile((SEED_ICONS / f"{slug}.webp").read_bytes()), save=True)
     return refresh_category_path(category)
 
 
