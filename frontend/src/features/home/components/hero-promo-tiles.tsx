@@ -26,7 +26,7 @@ export function HeroPromoTiles() {
               <ArrowUpLeft className="size-5" aria-hidden />
             </span>
           </span>
-          <span className="ms-auto text-3xl leading-tight font-black">{title}</span>
+          <span className="ms-auto text-2xl leading-tight font-extrabold">{title}</span>
         </Link>
       ))}
     </div>

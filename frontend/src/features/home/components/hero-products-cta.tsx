@@ -12,7 +12,7 @@ export function HeroProductsCta() {
     >
       <ArrowUpLeft aria-hidden className="transition-smooth size-6 group-hover:-translate-y-1 group-hover:-translate-x-1 lg:self-end" />
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:w-full lg:flex-none">
-        <span className="text-xl font-black lg:text-2xl">{strings.shopAllProducts}</span>
+        <span className="text-lg font-extrabold lg:text-xl">{strings.shopAllProducts}</span>
         <span className="text-xs opacity-70">{strings.shopAllProductsHint}</span>
       </span>
     </Link>

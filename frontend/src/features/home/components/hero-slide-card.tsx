@@ -36,8 +36,8 @@ export function HeroSlideCard({ slide, priority }: { slide: HeroSlide; priority:
             {slide.eyebrow}
           </span>
         )}
-        <h2 className="text-xl leading-snug font-black tracking-tight text-balance sm:text-3xl md:text-5xl md:leading-[1.2] lg:text-6xl">{slide.title}</h2>
-        {slide.subtitle && <p className="max-w-sm text-xs leading-6 opacity-75 sm:text-sm md:text-base md:leading-8">{slide.subtitle}</p>}
+        <h2 className="text-xl leading-snug font-extrabold tracking-tight text-balance sm:text-2xl md:text-3xl md:leading-[1.35] lg:text-4xl lg:leading-[1.35]">{slide.title}</h2>
+        {slide.subtitle && <p className="max-w-sm text-xs leading-6 opacity-75 md:text-sm md:leading-7">{slide.subtitle}</p>}
         {slide.cta && (
           <span className="transition-smooth mt-1 inline-flex h-10 items-center gap-3 rounded-full bg-primary ps-5 md:mt-2 md:h-12 md:ps-6 pe-4 text-sm font-black text-primary-fg group-hover:bg-accent group-hover:text-accent-fg">
             {slide.cta}
