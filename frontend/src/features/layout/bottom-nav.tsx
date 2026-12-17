@@ -18,7 +18,7 @@ const items = [
   { href: "/profile", label: strings.profile, icon: User, match: (p: string) => p.startsWith("/profile") || p.startsWith("/login") },
 ];
 
-/** Flat mobile tab bar on a hairline: ink for the active tab with a small orange signal above it; hides while typing. */
+/** Floating ink tab bar with an orange pill behind the active tab; hides while typing. */
 export function BottomNav() {
   const pathname = usePathname();
   const typing = useTextInputFocus();
@@ -27,11 +27,11 @@ export function BottomNav() {
       aria-label="ناوبری اصلی"
       inert={typing}
       className={cn(
-        "glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
+        "fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] bg-primary text-primary-fg shadow-[0_18px_40px_-12px_var(--shadow-color)] ring-1 ring-fg/10 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
         typing && "pointer-events-none translate-y-full opacity-0",
       )}
     >
-      <ul className="mx-auto flex max-w-lg">
+      <ul className="mx-auto flex max-w-lg gap-1 p-1.5">
         {items.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
@@ -39,9 +39,8 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn("transition-smooth relative flex flex-col items-center gap-1 pt-3.5 pb-2 text-[0.68rem] active:scale-95", active ? "font-black text-fg" : "text-fg-muted")}
+                className={cn("transition-smooth relative flex flex-col items-center gap-1 rounded-[1.25rem] py-2 text-[0.68rem] active:scale-95", active ? "bg-accent font-black text-accent-fg" : "text-primary-fg/70")}
               >
-                {active && <span aria-hidden className="absolute top-1 h-1 w-6 rounded-full bg-accent" />}
                 <span className="relative">
                   <Icon className="size-5" strokeWidth={active ? 2.2 : 1.6} />
                   {href === "/cart" && <CartBadge />}
