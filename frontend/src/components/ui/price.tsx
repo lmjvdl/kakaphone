@@ -20,14 +20,14 @@ export function Price({ price, finalPrice, discountPercent, size = "sm", from = 
       {discounted && (
         <div className="flex items-center gap-2">
           {showBadge && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-black text-primary-fg">
+            <span className="bg-accent px-1.5 py-0.5 text-xs font-black text-accent-fg">
               {formatNumber(discountPercent)}٪
             </span>
           )}
           <span className="text-xs text-fg-muted line-through">{formatNumber(price)}</span>
         </div>
       )}
-      <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-3xl font-black" : "text-base font-black")}>
+      <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-3xl font-extrabold" : "text-[1.05rem] font-extrabold")}>
         {from && <span className="text-xs font-normal text-fg-muted">از</span>}
         <span>{formatNumber(finalPrice)}</span>
         <span className="text-xs font-normal text-fg-muted">تومان</span>

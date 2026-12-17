@@ -15,7 +15,7 @@ export function BackButton() {
       type="button"
       aria-label={strings.back}
       onClick={() => router.back()}
-      className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full border border-border hover:bg-surface-sunken active:scale-90 lg:hidden"
+      className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90 lg:hidden"
     >
       <ChevronRight className="size-5" aria-hidden />
     </button>

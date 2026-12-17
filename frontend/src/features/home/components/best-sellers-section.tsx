@@ -1,25 +1,49 @@
+import Link from "next/link";
+
+import { MediaImage } from "@/components/ui/media-image";
+import { Price } from "@/components/ui/price";
 import { SectionHeader } from "@/components/ui/section-header";
-import { Slider } from "@/components/ui/slider";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import type { ProductListItem } from "@/features/catalog/schemas";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
+const LIST_SIZE = 6;
+
+/** Ranked chart: the number-one product as a full plate, ranks two to seven as ruled rows with a thumbnail. */
 export function BestSellersSection({ products }: { products: ProductListItem[] }) {
-  if (products.length === 0) return null;
+  const [leader, ...rest] = products;
+  if (!leader) return null;
   return (
     <section className="defer-render">
-      <SectionHeader title={strings.bestSellers} href="/products?ordering=-sold_count" />
-      <Slider slideClassName="w-40 sm:w-48" autoplayMs={5000}>
-        {products.map((product, index) => (
-          <div key={product.id} className="relative pt-8">
-            <span aria-hidden className="absolute -top-1 start-0 text-8xl leading-none font-black text-border select-none">
-              {formatNumber(index + 1)}
-            </span>
-            <ProductCard product={product} className="relative" />
-          </div>
-        ))}
-      </Slider>
+      <SectionHeader title={strings.bestSellers} index="۰۴" href="/products?ordering=-sold_count" />
+      <div className="grid gap-8 lg:grid-cols-[22rem_1fr] lg:gap-16">
+        <div className="relative">
+          <span aria-hidden className="absolute -top-2 end-3 z-10 text-8xl leading-none font-black text-fg/15 select-none">
+            ۱
+          </span>
+          <ProductCard product={leader} />
+        </div>
+        <ol className="border-t border-border">
+          {rest.slice(0, LIST_SIZE).map((product, index) => (
+            <li key={product.id} className="border-b border-border">
+              <Link href={`/product/${product.slug}`} className="transition-smooth group grid grid-cols-[2rem_4.5rem_1fr_auto] items-center gap-4 py-3 hover:bg-surface-sunken sm:px-2">
+                <span className="text-2xl font-black text-fg-muted">{formatNumber(index + 2)}</span>
+                <span className="relative size-[4.5rem] bg-surface-sunken group-hover:bg-surface">
+                  <span className="absolute inset-1.5">
+                    <MediaImage src={product.cover} alt="" sizes="72px" fit="contain" />
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-xs font-bold text-fg-muted">{product.brand.name}</span>
+                  <span className="line-clamp-2 text-sm leading-6 font-bold">{product.title}</span>
+                </span>
+                <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} showBadge={false} />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

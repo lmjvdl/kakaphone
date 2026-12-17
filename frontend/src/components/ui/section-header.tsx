@@ -6,24 +6,25 @@ import { strings } from "@/lib/strings";
 
 interface SectionHeaderProps {
   title: string;
+  /** Plate number shown above the title, like a catalogue index ("۰۲"). */
+  index?: string;
   icon?: ReactNode;
   href?: string;
 }
 
-/** Oversized section title with an optional outlined "show all" pill. */
-export function SectionHeader({ title, icon, href }: SectionHeaderProps) {
+/** Catalogue section head: ink rule on top, small index, a restrained title and a plain "show all" link. */
+export function SectionHeader({ title, index, icon, href }: SectionHeaderProps) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-3 lg:mb-8">
-      <h2 className="flex items-center gap-3 text-3xl font-black tracking-tight sm:text-5xl">
-        {icon}
-        {title}
-        <span aria-hidden className="mt-3 size-3 shrink-0 rounded-full bg-primary" />
-      </h2>
+    <div className="mb-6 flex items-end justify-between gap-4 border-t border-fg pt-3 lg:mb-8">
+      <div className="flex flex-col gap-1.5">
+        {index && <span className="text-xs font-bold text-fg-muted">N° {index}</span>}
+        <h2 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-4xl">
+          {icon}
+          {title}
+        </h2>
+      </div>
       {href && (
-        <Link
-          href={href}
-          className="transition-smooth group flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-fg/25 px-4 text-sm font-bold hover:border-fg hover:bg-fg hover:text-surface"
-        >
+        <Link href={href} className="transition-smooth group flex shrink-0 items-center gap-1 border-b border-fg pb-0.5 text-sm font-bold hover:border-accent hover:text-signal-ink">
           {strings.showAll}
           <ArrowUpLeft className="transition-smooth size-4 group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden />
         </Link>

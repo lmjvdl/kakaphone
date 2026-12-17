@@ -1,32 +1,32 @@
 import Link from "next/link";
 
+import { MediaImage } from "@/components/ui/media-image";
+import { SectionHeader } from "@/components/ui/section-header";
 import type { BrandMini } from "@/features/catalog/schemas";
+import { strings } from "@/lib/strings";
 
-/** Endless typographic ticker of brand names; the list is repeated so the loop has no seam. Pauses on hover. */
+const MAX_BRANDS = 12;
+
+/** Brand index: a hairline-ruled grid of names (with the logo when one exists) that inverts to ink on hover. */
 export function BrandsSection({ brands }: { brands: BrandMini[] }) {
   if (brands.length === 0) return null;
-  const track = (hidden: boolean) => (
-    <ul aria-hidden={hidden} className="flex shrink-0 items-center gap-10 pe-10">
-      {brands.map((brand) => (
-        <li key={brand.id} className="flex items-center gap-10">
-          <Link
-            href={`/brand/${brand.slug}`}
-            tabIndex={hidden ? -1 : undefined}
-            className="transition-smooth text-4xl font-black tracking-tight text-transparent [-webkit-text-stroke:1.5px_var(--fg)] hover:text-primary hover:[-webkit-text-stroke-color:var(--primary)] sm:text-6xl"
-          >
-            {brand.name}
-          </Link>
-          <span aria-hidden className="size-3 rounded-full bg-primary" />
-        </li>
-      ))}
-    </ul>
-  );
   return (
-    <section aria-label="برندها" className="defer-render group overflow-hidden border-y border-border py-6">
-      <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-        {track(false)}
-        {track(true)}
-      </div>
+    <section className="defer-render">
+      <SectionHeader title={strings.brands} index="۰۲" />
+      <ul className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+        {brands.slice(0, MAX_BRANDS).map((brand) => (
+          <li key={brand.id} className="bg-surface">
+            <Link href={`/brand/${brand.slug}`} className="transition-smooth flex h-24 items-center justify-center gap-3 px-4 text-lg font-black hover:bg-fg hover:text-surface lg:h-28">
+              {brand.icon && (
+                <span className="relative size-9 shrink-0">
+                  <MediaImage src={brand.icon} alt="" sizes="48px" fit="contain" />
+                </span>
+              )}
+              <span className="truncate">{brand.name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

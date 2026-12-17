@@ -65,9 +65,6 @@ export function Footer({ categories, bestSellers }: FooterProps) {
           </div>
         </div>
       </div>
-      <p aria-hidden className="select-none whitespace-nowrap text-center text-[26vw] leading-[0.8] font-black tracking-tighter text-surface-raised lg:text-[18vw]">
-        {publicEnv.NEXT_PUBLIC_SITE_NAME}
-      </p>
     </footer>
   );
 }

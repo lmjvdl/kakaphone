@@ -45,7 +45,7 @@ export function Overlay({ open, onClose, label, children, className }: OverlayPr
           type="button"
           aria-label={strings.closeMenu}
           onClick={onClose}
-          className="transition-smooth flex size-11 items-center justify-center rounded-full border border-border hover:bg-surface-sunken active:scale-90"
+          className="transition-smooth flex size-11 items-center justify-center border border-border hover:bg-surface-sunken active:scale-90"
         >
           <X aria-hidden className="size-5" />
         </button>

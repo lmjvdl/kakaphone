@@ -8,54 +8,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand-hue: 38;
   --neutral-hue: 85;
-  --ink-hue: 285;
+  --ink-hue: 60;
+  --signal-hue: 38;
 
-  /* Light: warm paper canvas, near-black ink, one vivid orange signal (taken from the logo's dot). */
-  --surface: oklch(0.972 0.008 var(--neutral-hue));
-  --surface-raised: oklch(0.992 0.004 var(--neutral-hue));
-  --surface-sunken: oklch(0.935 0.012 var(--neutral-hue));
-  --border: oklch(0.875 0.014 var(--neutral-hue));
-  --fg: oklch(0.17 0.012 var(--ink-hue));
-  --fg-muted: oklch(0.46 0.016 var(--ink-hue));
-  --primary: oklch(0.7 0.205 var(--brand-hue));
-  --primary-fg: oklch(0.17 0.012 var(--ink-hue));
-  --primary-ink: oklch(0.52 0.2 32);
-  --accent: oklch(0.2 0.012 var(--ink-hue));
-  --accent-fg: oklch(0.972 0.008 var(--neutral-hue));
+  /* Light: warm studio paper, warm near-black ink. The orange "signal" (the logo dot) is rare on purpose. */
+  --surface: oklch(0.962 0.005 var(--neutral-hue));
+  --surface-raised: oklch(0.987 0.003 var(--neutral-hue));
+  --surface-sunken: oklch(0.928 0.007 var(--neutral-hue));
+  --border: oklch(0.86 0.008 var(--neutral-hue));
+  --fg: oklch(0.2 0.008 var(--ink-hue));
+  --fg-muted: oklch(0.47 0.01 var(--ink-hue));
+  --primary: oklch(0.2 0.008 var(--ink-hue));
+  --primary-fg: oklch(0.975 0.004 var(--neutral-hue));
+  --primary-ink: oklch(0.2 0.008 var(--ink-hue));
+  --accent: oklch(0.69 0.2 var(--signal-hue));
+  --accent-fg: oklch(0.18 0.01 var(--ink-hue));
+  --signal-ink: oklch(0.52 0.19 33);
   --danger: oklch(0.56 0.21 25);
   --danger-fg: oklch(0.98 0.005 25);
   --success: oklch(0.55 0.15 150);
   --warning: oklch(0.78 0.15 80);
-  --glass: oklch(0.972 0.008 var(--neutral-hue) / 0.82);
-  --scrim: oklch(0.12 0.012 var(--ink-hue) / 0.6);
+  --glass: oklch(0.962 0.005 var(--neutral-hue) / 0.86);
+  --scrim: oklch(0.14 0.01 var(--ink-hue) / 0.6);
   --on-scrim: oklch(0.99 0 0);
-  --shadow-color: oklch(0.2 0.02 var(--ink-hue) / 0.18);
+  --shadow-color: oklch(0.2 0.02 var(--ink-hue) / 0.16);
 }
 
-/* Dark: graphite (never pure black) with the same orange; the accent flips to paper. */
+/* Dark: warm graphite; primary flips to paper, the signal stays orange. */
 .dark {
-  --dark-hue: 285;
-  --surface: oklch(0.165 0.01 var(--dark-hue));
-  --surface-raised: oklch(0.215 0.012 var(--dark-hue));
-  --surface-sunken: oklch(0.13 0.008 var(--dark-hue));
-  --border: oklch(0.3 0.014 var(--dark-hue));
-  --fg: oklch(0.95 0.008 var(--neutral-hue));
-  --fg-muted: oklch(0.74 0.014 var(--dark-hue));
-  --primary: oklch(0.74 0.19 42);
-  --primary-fg: oklch(0.17 0.012 var(--dark-hue));
-  --primary-ink: oklch(0.78 0.16 48);
-  --accent: oklch(0.95 0.008 var(--neutral-hue));
-  --accent-fg: oklch(0.17 0.012 var(--dark-hue));
+  --dark-hue: 60;
+  --surface: oklch(0.18 0.006 var(--dark-hue));
+  --surface-raised: oklch(0.225 0.007 var(--dark-hue));
+  --surface-sunken: oklch(0.15 0.005 var(--dark-hue));
+  --border: oklch(0.31 0.008 var(--dark-hue));
+  --fg: oklch(0.95 0.005 var(--neutral-hue));
+  --fg-muted: oklch(0.74 0.01 var(--dark-hue));
+  --primary: oklch(0.95 0.005 var(--neutral-hue));
+  --primary-fg: oklch(0.18 0.006 var(--dark-hue));
+  --primary-ink: oklch(0.95 0.005 var(--neutral-hue));
+  --accent: oklch(0.74 0.185 42);
+  --accent-fg: oklch(0.18 0.01 var(--dark-hue));
+  --signal-ink: oklch(0.78 0.16 48);
   --danger: oklch(0.7 0.17 22);
   --danger-fg: oklch(0.18 0.03 22);
   --success: oklch(0.75 0.14 152);
   --warning: oklch(0.82 0.13 82);
-  --glass: oklch(0.165 0.01 var(--dark-hue) / 0.82);
-  --scrim: oklch(0.06 0.01 var(--dark-hue) / 0.7);
-  --on-scrim: oklch(0.97 0.005 var(--dark-hue));
-  --shadow-color: oklch(0.02 0.005 var(--dark-hue) / 0.6);
+  --glass: oklch(0.18 0.006 var(--dark-hue) / 0.86);
+  --scrim: oklch(0.06 0.005 var(--dark-hue) / 0.7);
+  --on-scrim: oklch(0.97 0.004 var(--dark-hue));
+  --shadow-color: oklch(0.02 0.003 var(--dark-hue) / 0.6);
 }
 
 
@@ -73,6 +75,7 @@
   --color-primary-strong: color-mix(in oklab, var(--primary) 82%, black);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-signal-ink: var(--signal-ink);
   --color-danger: var(--danger);
   --color-danger-fg: var(--danger-fg);
   --color-success: var(--success);
@@ -83,14 +86,14 @@
 
   --font-sans: var(--font-estedad-latin), var(--font-estedad-ar), ui-sans-serif, system-ui, sans-serif;
   --container-page: 108rem;
-  /* Angular shape language: near-square surfaces, pill-shaped actions (see Button). */
-  --radius-md: 0.125rem;
-  --radius-lg: 0.1875rem;
-  --radius-xl: 0.25rem;
-  --radius-2xl: 0.3125rem;
-  --radius-3xl: 0.5rem;
-  --radius-card: 0.25rem;
-  --shadow-card: 0 18px 40px -22px var(--shadow-color);
+  /* Square-cut surfaces: the catalogue look. Only avatars and dots stay round. */
+  --radius-md: 0;
+  --radius-lg: 0.0625rem;
+  --radius-xl: 0.125rem;
+  --radius-2xl: 0.1875rem;
+  --radius-3xl: 0.25rem;
+  --radius-card: 0;
+  --shadow-card: 0 24px 48px -28px var(--shadow-color);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -99,6 +102,7 @@
     background: var(--surface);
     color: var(--fg);
     -webkit-tap-highlight-color: transparent;
+    font-variant-numeric: tabular-nums;
   }
   html {
     -webkit-text-size-adjust: 100%;
@@ -120,7 +124,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
@@ -142,6 +146,11 @@
   .bg-dots {
     background-image: radial-gradient(currentColor 1px, transparent 1.5px);
     background-size: 18px 18px;
+  }
+  /* Breaks a section out of the page container to the full viewport width (used for tonal bands). */
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
   }
   .transition-smooth {
     transition-property: transform, translate, opacity, background-color, color, border-color, box-shadow;

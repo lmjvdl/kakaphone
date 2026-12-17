@@ -15,7 +15,7 @@ SEED_PNG = Path(__file__).resolve().parents[2] / "seed_media" / "png"
 def ensure_category(name: str, slug: str, parent: Category | None) -> Category:
     category, _ = Category.objects.get_or_create(slug=slug, defaults={"name": name, "parent": parent})
     if not category.icon:
-        category.icon.save(f"{slug}.png", ContentFile((SEED_PNG / f"{KIND_BY_SLUG[slug]}-graphite.png").read_bytes()), save=True)
+        category.icon.save(f"{slug}.png", ContentFile((SEED_PNG / f"{KIND_BY_SLUG[slug]}-titanium.png").read_bytes()), save=True)
     return refresh_category_path(category)
 
 

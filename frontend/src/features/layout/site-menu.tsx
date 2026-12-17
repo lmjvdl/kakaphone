@@ -27,10 +27,9 @@ export function SiteMenu({ categories }: { categories: CategoryNode[] }) {
         aria-label={strings.menu}
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="transition-smooth flex h-11 items-center gap-2 rounded-full px-3 text-sm font-bold hover:bg-surface-sunken active:scale-95"
+        className="transition-smooth flex size-11 items-center justify-center hover:bg-surface-sunken active:scale-90"
       >
         <Menu aria-hidden className="size-5" />
-        <span className="hidden sm:inline">{strings.menu}</span>
       </button>
       <Overlay open={open} onClose={close} label={strings.browseCategories}>
         <div className="grid gap-12 lg:grid-cols-[1fr_16rem]">

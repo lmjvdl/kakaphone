@@ -17,17 +17,17 @@ const values = [
 export function HeroSection({ slides }: { slides: HeroSlide[] }) {
   return (
     <section className="flex flex-col gap-4 lg:gap-6">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-4">
         <HeroSlider slides={slides} />
         <div className="grid gap-3 lg:grid-rows-[auto_1fr] lg:gap-4">
           <HeroProductsCta />
           <HeroPromoTiles />
         </div>
       </div>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-border py-4 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 border-y border-border sm:grid-cols-4 sm:divide-x sm:divide-x-reverse sm:divide-border">
         {values.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2 text-sm font-bold">
-            <Icon aria-hidden className="size-5 shrink-0 text-primary-ink" />
+          <li key={label} className="flex items-center gap-2.5 px-1 py-4 text-sm font-bold sm:px-5">
+            <Icon aria-hidden className="size-5 shrink-0 text-signal-ink" />
             {label}
           </li>
         ))}

@@ -17,9 +17,9 @@ interface CardAddButtonProps {
 }
 
 const base =
-  "transition-smooth flex size-10 items-center justify-center rounded-full bg-fg text-surface shadow-card active:scale-90 disabled:opacity-60";
+  "transition-smooth flex size-11 items-center justify-center bg-primary text-primary-fg hover:bg-accent hover:text-accent-fg active:scale-90 disabled:opacity-60";
 
-/** Compact round "add to cart" control that floats over a product card image without affecting its size. */
+/** Square "add to cart" control that floats over a product card image without affecting its size. */
 export function CardAddButton({ productId, productHref, needsChoice, className }: CardAddButtonProps) {
   const { add, quantityOf } = useCart();
   const [busy, setBusy] = useState(false);

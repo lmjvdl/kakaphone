@@ -28,7 +28,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section aria-roledescription="carousel" className="relative min-w-0">
-      <div ref={viewportRef} className="overflow-hidden rounded-card shadow-card">
+      <div ref={viewportRef} className="overflow-hidden">
         <div className="flex">
           {slides.map((slide, index) => (
             <HeroSlideCard key={slide.href + slide.title} slide={slide} priority={index === 0} />

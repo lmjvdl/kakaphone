@@ -41,4 +41,4 @@ KIND_BY_SLUG: dict[str, str] = {
     "smart-watches": "watch", "smartwatches": "watch", "smart-bands": "watch", "watch-straps": "watch",
     "speakers-and-gaming": "speaker", "bluetooth-speakers": "speaker", "mobile-gamepads": "gamepad",
 }
-PALETTES = ("graphite", "sand", "ocean", "rose")
+PALETTES = ("titanium", "midnight", "starlight", "desert")
