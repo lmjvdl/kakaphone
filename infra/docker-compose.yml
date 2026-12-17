@@ -1,0 +1,118 @@
+name: kakaphone
+
+x-backend: &backend
+  image: ${IMAGE_REPO:-kakaphone}-backend:${IMAGE_TAG:-local}
+  env_file: ./backend.env
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    env_file: ./postgres.env
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.prod
+      args:
+        APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
+    volumes: [static:/app/staticfiles, media:/app/media, private:/app/private_media]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H 'Host: backend' http://localhost:8000/api/health/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  backend-ws:
+    <<: *backend
+    entrypoint: []
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8001", "config.asgi:application"]
+
+  celery-worker:
+    <<: *backend
+    entrypoint: []
+    command: ["celery", "-A", "config", "worker", "-l", "info"]
+
+  celery-beat:
+    <<: *backend
+    entrypoint: []
+    command: ["celery", "-A", "config", "beat", "-l", "info"]
+
+  frontend:
+    image: ${IMAGE_REPO:-kakaphone}-frontend:${IMAGE_TAG:-local}
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_MEDIA_URL: ${NEXT_PUBLIC_MEDIA_URL}
+        IMAGE_ALLOW_PRIVATE_HOST: ${IMAGE_ALLOW_PRIVATE_HOST:-false}
+        NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+        NEXT_PUBLIC_CONTACT_LANDLINE: ${NEXT_PUBLIC_CONTACT_LANDLINE:-}
+        NEXT_PUBLIC_CONTACT_PHONE_SECONDARY: ${NEXT_PUBLIC_CONTACT_PHONE_SECONDARY:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_ADDRESS: ${NEXT_PUBLIC_CONTACT_ADDRESS:-}
+        NEXT_PUBLIC_SOCIAL_INSTAGRAM: ${NEXT_PUBLIC_SOCIAL_INSTAGRAM:-}
+        NEXT_PUBLIC_SOCIAL_TELEGRAM: ${NEXT_PUBLIC_SOCIAL_TELEGRAM:-}
+        NEXT_PUBLIC_SOCIAL_WHATSAPP: ${NEXT_PUBLIC_SOCIAL_WHATSAPP:-}
+        NEXT_PUBLIC_SOCIAL_LINKEDIN: ${NEXT_PUBLIC_SOCIAL_LINKEDIN:-}
+        NEXT_PUBLIC_ENAMAD_URL: ${NEXT_PUBLIC_ENAMAD_URL:-}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        NEXT_PUBLIC_GSC_VERIFICATION: ${NEXT_PUBLIC_GSC_VERIFICATION:-}
+        API_INTERNAL_URL: http://backend:8000/api
+    environment:
+      API_INTERNAL_URL: http://backend:8000/api
+      REVALIDATE_SECONDS: ${REVALIDATE_SECONDS:-300}
+      PRODUCTS_PAGE_SIZE: ${PRODUCTS_PAGE_SIZE:-20}
+      ACCESS_COOKIE_MAX_AGE: ${ACCESS_COOKIE_MAX_AGE:-900}
+      REFRESH_COOKIE_MAX_AGE: ${REFRESH_COOKIE_MAX_AGE:-1209600}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+      NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_MEDIA_URL: ${NEXT_PUBLIC_MEDIA_URL}
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.29-alpine
+    ports: ["${NGINX_HTTP_PORT:-80}:80", "${NGINX_HTTPS_PORT:-443}:443"]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/${NGINX_SITE:-site-http.conf}:/etc/nginx/sites/active.conf:ro
+      - ./nginx/app-locations.conf:/etc/nginx/app-locations.conf:ro
+      - ./nginx/arvan-real-ip.conf:/etc/nginx/arvan-real-ip.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/acme:/var/www/certbot:ro
+      - static:/var/www/static:ro
+      - media:/var/www/media:ro
+    depends_on: [backend, backend-ws, frontend]
+    restart: unless-stopped
+
+volumes:
+  private:
+  pgdata:
+  redisdata:
+  static:
+  media:

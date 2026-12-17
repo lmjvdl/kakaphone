@@ -1,0 +1,14 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { PhoneLink } from "./phone-link";
+
+describe("PhoneLink", () => {
+  it("renders a left-to-right tel link with Latin digits", () => {
+    render(<PhoneLink phone="09120000000" />);
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", "tel:09120000000");
+    expect(link).toHaveAttribute("dir", "ltr");
+    expect(link).toHaveTextContent("09120000000");
+  });
+});

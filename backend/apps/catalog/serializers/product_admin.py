@@ -1,0 +1,115 @@
+from typing import Any
+
+from rest_framework import serializers
+
+from apps.accounts.models import User
+from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
+from apps.catalog.serializers.color import ProductVariantAdminSerializer
+from apps.catalog.serializers.product_public import ProductImageSerializer
+from apps.catalog.services.product import save_product
+
+
+class ProductAttributeInputSerializer(serializers.Serializer):
+    attribute = serializers.PrimaryKeyRelatedField(queryset=AttributeDefinition.objects.all())
+    option = serializers.PrimaryKeyRelatedField(queryset=AttributeOption.objects.all(), required=False, allow_null=True)
+    value_text = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    value_number = serializers.DecimalField(max_digits=14, decimal_places=3, required=False, allow_null=True)
+    value_bool = serializers.BooleanField(required=False, allow_null=True)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attribute: AttributeDefinition = attrs["attribute"]
+        required = {
+            AttributeKind.CHOICE: "option", AttributeKind.TEXT: "value_text",
+            AttributeKind.NUMBER: "value_number", AttributeKind.BOOLEAN: "value_bool",
+        }[attribute.kind]
+        if attrs.get(required) in (None, ""):
+            raise serializers.ValidationError({required: "این فیلد برای این ویژگی الزامی است."})
+        option = attrs.get("option")
+        if option and option.attribute_id != attribute.pk:
+            raise serializers.ValidationError({"option": "گزینه متعلق به این ویژگی نیست."})
+        attrs.setdefault(required, attrs.get(required))
+        return attrs
+
+
+class ProductAttributeOutputSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductAttributeValue
+        fields = ("attribute", "option", "value_text", "value_number", "value_bool")
+
+
+class ProductAdminSerializer(serializers.ModelSerializer):
+    """Admin product serializer: includes cost_price and profit data."""
+
+    attributes = ProductAttributeInputSerializer(many=True, write_only=True, required=False)
+    attribute_values = ProductAttributeOutputSerializer(many=True, read_only=True)
+    images = ProductImageSerializer(many=True, read_only=True)
+    variants = ProductVariantAdminSerializer(many=True, required=False)
+    final_price = serializers.IntegerField(read_only=True)
+    unit_profit = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = (
+            "id", "title", "slug", "sku", "brand", "category", "owner", "short_description", "description",
+            "price", "discount_percent", "discount_starts_at", "discount_ends_at", "cost_price",
+            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "stock", "sold_count", "is_active", "is_featured", "is_returnable", "tracks_serials", "warranty_months", "warranty_info", "shipping_mode", "special_shipping_provider", "meta_title",
+            "meta_description", "final_price", "unit_profit", "attributes", "attribute_values", "images", "variants",
+        )
+        read_only_fields = ("sold_count",)
+
+    def get_unit_profit(self, obj: Product) -> int:
+        return getattr(obj, "final_price", obj.price) - obj.cost_price
+
+    def validate_variants(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        colors = [row["color"].pk for row in rows]
+        if len(colors) != len(set(colors)):
+            raise serializers.ValidationError("هر رنگ را فقط یک‌بار می‌توانید برای یک محصول ثبت کنید.")
+        return rows
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        starts, ends = attrs.get("discount_starts_at"), attrs.get("discount_ends_at")
+        if starts and ends and ends <= starts:
+            raise serializers.ValidationError({"discount_ends_at": "پایان تخفیف باید بعد از شروع آن باشد."})
+        if attrs.get("discount_percent", 0) > 100:
+            raise serializers.ValidationError({"discount_percent": "درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد."})
+        self._check_shipping(attrs)
+        self._check_color_amounts(attrs)
+        return attrs
+
+    def _check_shipping(self, attrs: dict[str, Any]) -> None:
+        """A special shipping mode needs a freight method; the default mode keeps none."""
+        if not {"shipping_mode", "special_shipping_provider"} & attrs.keys():
+            return
+        mode = attrs.get("shipping_mode", self.instance.shipping_mode if self.instance else ShippingMode.DEFAULT)
+        provider = attrs["special_shipping_provider"] if "special_shipping_provider" in attrs else getattr(self.instance, "special_shipping_provider", None)
+        if mode == ShippingMode.SPECIAL and provider is None:
+            raise serializers.ValidationError({"special_shipping_provider": "برای روش ارسال خاص، باید یک روش باربری انتخاب کنید."})
+        if mode == ShippingMode.DEFAULT:
+            attrs["special_shipping_provider"] = None
+
+    def _check_color_amounts(self, attrs: dict[str, Any]) -> None:
+        """A color's price and purchase price are the product's plus its difference; neither may end up negative."""
+        if not {"price", "cost_price", "variants"} & attrs.keys():
+            return
+        variants = attrs["variants"] if "variants" in attrs else list(self.instance.variants.all()) if self.instance else []
+        price = attrs.get("price", self.instance.price if self.instance else 0)
+        cost = attrs.get("cost_price", self.instance.cost_price if self.instance else 0)
+        rows = [(row.get("price_delta", 0), row.get("cost_delta", 0)) if isinstance(row, dict) else (row.price_delta, row.cost_delta) for row in variants]
+        if attrs.keys() & {"price", "variants"} and any(price + price_delta < 0 for price_delta, _ in rows):
+            raise serializers.ValidationError({"price": "با این قیمت، قیمت یکی از رنگ‌ها منفی می‌شود. تفاوت قیمت رنگ‌ها را اصلاح کنید یا قیمت بالاتری وارد کنید."})
+        if attrs.keys() & {"cost_price", "variants"} and any(cost + cost_delta < 0 for _, cost_delta in rows):
+            raise serializers.ValidationError({"cost_price": "با این قیمت خرید، بهای خرید یکی از رنگ‌ها منفی می‌شود. تفاوت بهای رنگ‌ها را اصلاح کنید یا مبلغ بالاتری وارد کنید."})
+
+    def _actor(self) -> User | None:
+        user = getattr(self.context.get("request"), "user", None)
+        return user if user is not None and user.is_authenticated else None
+
+    def create(self, validated_data: dict[str, Any]) -> Product:
+        attributes = validated_data.pop("attributes", None)
+        variants = validated_data.pop("variants", None)
+        return save_product(None, validated_data, attributes, variants, self._actor())
+
+    def update(self, instance: Product, validated_data: dict[str, Any]) -> Product:
+        attributes = validated_data.pop("attributes", None)
+        variants = validated_data.pop("variants", None)
+        return save_product(instance, validated_data, attributes, variants, self._actor())

@@ -1,0 +1,236 @@
+/*
+ * Single source of truth for design tokens.
+ * Change --brand-hue / --accent-hue (or the lightness/chroma steps) to re-theme the whole site.
+ * This is the ONLY file allowed to contain color literals.
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-hue: 38;
+  --neutral-hue: 85;
+  --ink-hue: 285;
+
+  /* Light: warm paper canvas, near-black ink, one vivid orange signal (taken from the logo's dot). */
+  --surface: oklch(0.972 0.008 var(--neutral-hue));
+  --surface-raised: oklch(0.992 0.004 var(--neutral-hue));
+  --surface-sunken: oklch(0.935 0.012 var(--neutral-hue));
+  --border: oklch(0.875 0.014 var(--neutral-hue));
+  --fg: oklch(0.17 0.012 var(--ink-hue));
+  --fg-muted: oklch(0.46 0.016 var(--ink-hue));
+  --primary: oklch(0.7 0.205 var(--brand-hue));
+  --primary-fg: oklch(0.17 0.012 var(--ink-hue));
+  --primary-ink: oklch(0.52 0.2 32);
+  --accent: oklch(0.2 0.012 var(--ink-hue));
+  --accent-fg: oklch(0.972 0.008 var(--neutral-hue));
+  --danger: oklch(0.56 0.21 25);
+  --danger-fg: oklch(0.98 0.005 25);
+  --success: oklch(0.55 0.15 150);
+  --warning: oklch(0.78 0.15 80);
+  --glass: oklch(0.972 0.008 var(--neutral-hue) / 0.82);
+  --scrim: oklch(0.12 0.012 var(--ink-hue) / 0.6);
+  --on-scrim: oklch(0.99 0 0);
+  --shadow-color: oklch(0.2 0.02 var(--ink-hue) / 0.18);
+}
+
+/* Dark: graphite (never pure black) with the same orange; the accent flips to paper. */
+.dark {
+  --dark-hue: 285;
+  --surface: oklch(0.165 0.01 var(--dark-hue));
+  --surface-raised: oklch(0.215 0.012 var(--dark-hue));
+  --surface-sunken: oklch(0.13 0.008 var(--dark-hue));
+  --border: oklch(0.3 0.014 var(--dark-hue));
+  --fg: oklch(0.95 0.008 var(--neutral-hue));
+  --fg-muted: oklch(0.74 0.014 var(--dark-hue));
+  --primary: oklch(0.74 0.19 42);
+  --primary-fg: oklch(0.17 0.012 var(--dark-hue));
+  --primary-ink: oklch(0.78 0.16 48);
+  --accent: oklch(0.95 0.008 var(--neutral-hue));
+  --accent-fg: oklch(0.17 0.012 var(--dark-hue));
+  --danger: oklch(0.7 0.17 22);
+  --danger-fg: oklch(0.18 0.03 22);
+  --success: oklch(0.75 0.14 152);
+  --warning: oklch(0.82 0.13 82);
+  --glass: oklch(0.165 0.01 var(--dark-hue) / 0.82);
+  --scrim: oklch(0.06 0.01 var(--dark-hue) / 0.7);
+  --on-scrim: oklch(0.97 0.005 var(--dark-hue));
+  --shadow-color: oklch(0.02 0.005 var(--dark-hue) / 0.6);
+}
+
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: color-mix(in oklab, var(--primary) 14%, var(--surface));
+  --color-primary-strong: color-mix(in oklab, var(--primary) 82%, black);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-glass: var(--glass);
+  --color-scrim: var(--scrim);
+  --color-on-scrim: var(--on-scrim);
+
+  --font-sans: var(--font-estedad-latin), var(--font-estedad-ar), ui-sans-serif, system-ui, sans-serif;
+  --container-page: 108rem;
+  /* Angular shape language: near-square surfaces, pill-shaped actions (see Button). */
+  --radius-md: 0.125rem;
+  --radius-lg: 0.1875rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3125rem;
+  --radius-3xl: 0.5rem;
+  --radius-card: 0.25rem;
+  --shadow-card: 0 18px 40px -22px var(--shadow-color);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    /* Safety net: a single overflowing child must never create sideways page scroll. */
+    overflow-x: clip;
+  }
+  /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on touch-size screens. */
+  @media (max-width: 47.99rem) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Shared page gutter: fluid side padding and a wide cap so large monitors are used without stretching lines forever. */
+  .page-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--container-page);
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+  /* Skip rendering of off-screen sections until they approach the viewport. */
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 24rem;
+  }
+  /* Subtle dotted texture drawn in the current text color; no image requests. */
+  .bg-dots {
+    background-image: radial-gradient(currentColor 1px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+  .transition-smooth {
+    transition-property: transform, translate, opacity, background-color, color, border-color, box-shadow;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-smooth);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tooltip-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@theme inline {
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 350ms var(--ease-smooth) backwards;
+  --animate-tooltip-in: tooltip-in 160ms var(--ease-smooth) backwards;
+  --animate-tooltip-in-below: tooltip-in-below 160ms var(--ease-smooth) backwards;
+}
+
+/*
+ * Print paper: pure black on white for black-and-white printers. Scope any printed document with `.paper`;
+ * it ignores the active light/dark theme so a printout never depends on what is on screen.
+ */
+.paper {
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.94 0 0);
+  --border: oklch(0.45 0 0);
+  --fg: oklch(0 0 0);
+  --fg-muted: oklch(0.32 0 0);
+  --primary: oklch(0 0 0);
+  --primary-fg: oklch(1 0 0);
+  color: var(--fg);
+  background: var(--surface);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
