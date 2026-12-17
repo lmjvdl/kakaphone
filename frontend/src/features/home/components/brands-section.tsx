@@ -18,8 +18,8 @@ export function BrandsSection({ brands }: { brands: BrandMini[] }) {
           <li key={brand.id}>
             <Link href={`/brand/${brand.slug}`} className="transition-smooth glass group flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl px-3 hover:-translate-y-0.5 hover:border-accent lg:h-32">
               {brand.icon && (
-                <span className="relative h-10 w-28 lg:h-12">
-                  <MediaImage src={brand.icon} alt="" sizes="96px" fit="contain" className="transition-smooth opacity-80 group-hover:opacity-100 dark:invert" />
+                <span className="relative h-10 w-28 dark:rounded-lg dark:bg-white/90 dark:p-1 lg:h-12">
+                  <MediaImage src={brand.icon} alt="" sizes="96px" fit="contain" className="transition-smooth opacity-80 group-hover:opacity-100" />
                 </span>
               )}
               <span className={brand.icon ? "truncate text-xs font-bold text-fg-muted" : "truncate text-lg font-black"}>{brand.name}</span>

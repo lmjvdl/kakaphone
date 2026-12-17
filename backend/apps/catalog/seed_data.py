@@ -26,8 +26,8 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
 # Order matters: it becomes the display order, and brands with a logo in seed_media/brands come first.
 BRANDS: tuple[tuple[str, str], ...] = (
     ("سامسونگ", "samsung"), ("اپل", "apple"), ("شیائومی", "xiaomi"), ("آنر", "honor"), ("هوآوی", "huawei"), ("نوکیا", "nokia"),
-    ("موتورولا", "motorola"), ("جی‌بی‌ال", "jbl"), ("سونی", "sony"), ("ساندیسک", "sandisk"),
-    ("ریلمی", "realme"), ("پوکو", "poco"), ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
+    ("موتورولا", "motorola"), ("جی‌بی‌ال", "jbl"), ("سونی", "sony"), ("ساندیسک", "sandisk"), ("ریلمی", "realme"), ("پوکو", "poco"),
+    ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
     ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
     ("لیتو", "lito"), ("ایکس‌او", "xo"),
 )
