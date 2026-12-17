@@ -37,7 +37,7 @@ export function Header({ categories }: { categories: CategoryNode[] }) {
           <div className="ms-auto hidden w-72 shrink-0 2xl:block">
             <SearchField />
           </div>
-          <div className="ms-auto flex shrink-0 items-center gap-0.5 lg:ms-0">
+          <div className="ms-auto flex shrink-0 items-center gap-0.5 2xl:ms-0">
             <div className="2xl:hidden">
               <SearchOverlay categories={categories} />
             </div>
