@@ -121,6 +121,7 @@ export const strings = {
   storeVisitTitle: "به فروشگاه حضوری سر بزنید",
   storeVisitText: "گوشی را از نزدیک ببینید، امتحان کنید و با مشاوره‌ی فروشنده انتخاب کنید.",
   storeVisitCall: "تماس با فروشگاه",
+  storeVisitBadge: "فروشگاه حضوری",
   heroEyebrow: "فروشگاه موبایل و لوازم جانبی",
   heroLine1: "گوشی‌ات را",
   heroLine2: "با اطمینان",
