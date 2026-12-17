@@ -13,7 +13,7 @@ export function StoreSection() {
   return (
     <section className="defer-render">
       <SectionHeader title={strings.storeVisitTitle} index="۰۶" />
-      <div className="grid gap-10 bg-surface-sunken p-6 sm:p-10 lg:grid-cols-2">
+      <div className="grid gap-10 rounded-3xl border border-border bg-surface-sunken p-6 sm:p-10 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <p className="max-w-md leading-8 text-fg-muted">{strings.storeVisitText}</p>
           {address && (

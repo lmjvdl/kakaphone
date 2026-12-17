@@ -24,7 +24,7 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
           <HeroPromoTiles />
         </div>
       </div>
-      <ul className="grid grid-cols-2 border-y border-border sm:grid-cols-4 sm:divide-x sm:divide-x-reverse sm:divide-border">
+      <ul className="glass grid grid-cols-2 overflow-hidden rounded-3xl sm:grid-cols-4 sm:divide-x sm:divide-x-reverse sm:divide-border">
         {values.map(({ icon: Icon, label }) => (
           <li key={label} className="flex items-center gap-2.5 px-1 py-4 text-sm font-bold sm:px-5">
             <Icon aria-hidden className="size-5 shrink-0 text-signal-ink" />

@@ -87,13 +87,13 @@
   --font-sans: var(--font-estedad-latin), var(--font-estedad-ar), ui-sans-serif, system-ui, sans-serif;
   --container-page: 108rem;
   /* Square-cut surfaces: the catalogue look. Only avatars and dots stay round. */
-  --radius-md: 0;
-  --radius-lg: 0.0625rem;
-  --radius-xl: 0.125rem;
-  --radius-2xl: 0.1875rem;
-  --radius-3xl: 0.25rem;
-  --radius-card: 0;
-  --shadow-card: 0 24px 48px -28px var(--shadow-color);
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.25rem;
+  --radius-card: 1.5rem;
+  --shadow-card: 0 18px 40px -22px var(--shadow-color);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -242,4 +242,13 @@
   .no-print {
     display: none !important;
   }
+}
+
+/* Frosted surface: translucent fill, blur, soft inner highlight and hairline border. */
+@utility glass {
+  background: color-mix(in oklab, var(--surface-raised) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--surface-raised) 70%, transparent), var(--shadow-card);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }

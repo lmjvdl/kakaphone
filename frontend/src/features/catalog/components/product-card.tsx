@@ -25,8 +25,8 @@ interface ProductCardProps {
 export function ProductCard({ product, priority, className }: ProductCardProps) {
   const productHref = `/product/${product.slug}`;
   return (
-    <div className={cn("group relative flex h-full flex-col", className)}>
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface-sunken">
+    <div className={cn("group relative flex h-full flex-col rounded-3xl border border-border bg-surface-raised p-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-card", className)}>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-sunken">
         <span className="absolute inset-x-5 top-6 bottom-6">
           <MediaImage
             src={product.cover}
@@ -37,16 +37,16 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
             className="transition-smooth group-hover:scale-[1.04]"
           />
         </span>
-        <span className="absolute start-3 top-3 text-[0.7rem] font-bold tracking-wide text-fg-muted">{product.brand.name}</span>
+        <span className="glass absolute start-2 top-2 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold text-fg-muted">{product.brand.name}</span>
         {product.discount_percent > 0 && (
-          <span className="absolute end-3 top-3 text-xs font-black text-signal-ink">−{formatNumber(product.discount_percent)}٪</span>
+          <span className="absolute end-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-black text-accent-fg">−{formatNumber(product.discount_percent)}٪</span>
         )}
         {product.in_stock && (
-          <CardAddButton productId={product.id} productHref={productHref} needsChoice={product.colors.length > 0} className="absolute end-0 bottom-0 z-10" />
+          <CardAddButton productId={product.id} productHref={productHref} needsChoice={product.colors.length > 0} className="absolute end-2 bottom-2 z-10" />
         )}
-        {!product.in_stock && <span className="absolute start-3 bottom-3 border border-fg/40 px-2 py-0.5 text-[0.7rem] font-bold">{strings.outOfStock}</span>}
+        {!product.in_stock && <span className="glass absolute start-2 bottom-2 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold">{strings.outOfStock}</span>}
       </div>
-      <div className="flex flex-1 flex-col gap-2 pt-3">
+      <div className="flex flex-1 flex-col gap-2 px-2 pt-3 pb-1">
         <h3 className="line-clamp-2 min-h-10 text-[0.95rem] leading-5 font-bold">
           <Link href={productHref} className="transition-smooth after:absolute after:inset-0 group-hover:text-signal-ink">
             {product.title}

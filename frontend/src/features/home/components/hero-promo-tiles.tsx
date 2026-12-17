@@ -11,7 +11,7 @@ export function HeroPromoTiles() {
         <Link
           key={href + title}
           href={href}
-          className="transition-smooth group flex min-h-28 flex-col justify-between border border-fg p-5 hover:bg-fg hover:text-surface lg:h-full"
+          className="transition-smooth glass group flex min-h-28 flex-col justify-between rounded-3xl p-5 hover:border-accent lg:h-full"
         >
           <span className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-black">

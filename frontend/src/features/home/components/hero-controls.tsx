@@ -11,7 +11,7 @@ interface HeroControlsProps {
   onNext: () => void;
 }
 
-const arrow = "transition-smooth hidden size-11 items-center justify-center border border-fg/30 bg-surface-raised text-fg hover:border-fg hover:bg-fg hover:text-surface sm:flex";
+const arrow = "transition-smooth hidden size-11 glass items-center justify-center rounded-full text-fg hover:bg-fg hover:text-surface sm:flex";
 
 /** Slide counter with thin segment bars and two square arrows, tucked into the plate's lower edge. */
 export function HeroControls({ labels, selected, onSelect, onPrev, onNext }: HeroControlsProps) {
@@ -24,7 +24,7 @@ export function HeroControls({ labels, selected, onSelect, onPrev, onNext }: Her
         <div className="flex items-center gap-1">
           {labels.map((label, index) => (
             <button key={label} type="button" aria-label={label} aria-current={selected === index} onClick={() => onSelect(index)} className="group flex h-6 items-center">
-              <span className={cn("transition-smooth block h-0.5 w-8", selected === index ? "bg-fg" : "bg-fg/25 group-hover:bg-fg/60")} />
+              <span className={cn("transition-smooth block h-1 w-8 rounded-full", selected === index ? "bg-fg" : "bg-fg/25 group-hover:bg-fg/60")} />
             </button>
           ))}
         </div>

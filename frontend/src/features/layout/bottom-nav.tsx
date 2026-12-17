@@ -27,7 +27,7 @@ export function BottomNav() {
       aria-label="ناوبری اصلی"
       inert={typing}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-glass pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
+        "glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
         typing && "pointer-events-none translate-y-full opacity-0",
       )}
     >
@@ -39,9 +39,9 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn("transition-smooth relative flex flex-col items-center gap-1 pt-3 pb-2 text-[0.68rem] active:scale-95", active ? "font-black text-fg" : "text-fg-muted")}
+                className={cn("transition-smooth relative flex flex-col items-center gap-1 pt-3.5 pb-2 text-[0.68rem] active:scale-95", active ? "font-black text-fg" : "text-fg-muted")}
               >
-                {active && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-accent" />}
+                {active && <span aria-hidden className="absolute top-1 h-1 w-6 rounded-full bg-accent" />}
                 <span className="relative">
                   <Icon className="size-5" strokeWidth={active ? 2.2 : 1.6} />
                   {href === "/cart" && <CartBadge />}

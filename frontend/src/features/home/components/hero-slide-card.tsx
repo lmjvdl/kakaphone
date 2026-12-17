@@ -39,7 +39,7 @@ export function HeroSlideCard({ slide, priority }: { slide: HeroSlide; priority:
         <h2 className="text-4xl leading-[1.2] font-black tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.2]">{slide.title}</h2>
         {slide.subtitle && <p className="max-w-sm text-sm leading-7 opacity-75 sm:text-base sm:leading-8">{slide.subtitle}</p>}
         {slide.cta && (
-          <span className="transition-smooth mt-2 inline-flex h-12 items-center gap-3 bg-primary ps-6 pe-4 text-sm font-black text-primary-fg group-hover:bg-accent group-hover:text-accent-fg">
+          <span className="transition-smooth mt-2 inline-flex h-12 items-center gap-3 rounded-full bg-primary ps-6 pe-4 text-sm font-black text-primary-fg group-hover:bg-accent group-hover:text-accent-fg">
             {slide.cta}
             <ArrowLeft className="transition-smooth size-4 group-hover:-translate-x-1" aria-hidden />
           </span>

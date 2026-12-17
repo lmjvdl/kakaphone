@@ -17,7 +17,7 @@ export function CategoryBar({ categories }: { categories: CategoryNode[] }) {
               {root.children.length > 0 && <ChevronDown aria-hidden className="size-3.5 text-fg-muted" />}
             </Link>
             {root.children.length > 0 && (
-              <ul className="invisible absolute start-0 top-full z-40 min-w-56 translate-y-1 border border-border bg-surface-raised py-2 opacity-0 shadow-card transition-[opacity,transform,visibility] duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <ul className="invisible absolute start-0 top-full z-40 glass min-w-56 translate-y-1 rounded-2xl py-2 opacity-0 transition-[opacity,transform,visibility] duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                 {root.children.map((child) => (
                   <li key={child.id}>
                     <Link href={`/category/${child.slug}`} className="block px-4 py-2 text-sm hover:bg-surface-sunken hover:text-signal-ink">

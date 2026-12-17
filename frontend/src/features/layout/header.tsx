@@ -13,13 +13,13 @@ import { SiteMenu } from "@/features/layout/site-menu";
 import { publicEnv } from "@/lib/env/public";
 import { strings } from "@/lib/strings";
 
-const ICON_LINK = "transition-smooth relative flex size-11 items-center justify-center hover:bg-surface-sunken active:scale-90";
+const ICON_LINK = "transition-smooth relative flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90";
 
 /** Masthead: a slim notice strip, then logo / inline search / actions, then the category bar (desktop). */
 export function Header({ categories }: { categories: CategoryNode[] }) {
   const phone = publicEnv.NEXT_PUBLIC_CONTACT_PHONE;
   return (
-    <header className="sticky top-0 z-30 bg-glass backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-glass backdrop-blur-xl backdrop-saturate-150">
       <div className="hidden border-b border-border text-xs text-fg-muted lg:block">
         <div className="page-container flex h-8 items-center justify-between">
           <span>{strings.mastheadNotice}</span>

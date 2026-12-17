@@ -24,12 +24,12 @@ export function BestSellersSection({ products }: { products: ProductListItem[] }
           </span>
           <ProductCard product={leader} />
         </div>
-        <ol className="border-t border-border">
+        <ol className="flex flex-col gap-3">
           {rest.slice(0, LIST_SIZE).map((product, index) => (
-            <li key={product.id} className="border-b border-border">
-              <Link href={`/product/${product.slug}`} className="transition-smooth group grid grid-cols-[2rem_4.5rem_1fr_auto] items-center gap-4 py-3 hover:bg-surface-sunken sm:px-2">
+            <li key={product.id}>
+              <Link href={`/product/${product.slug}`} className="transition-smooth group grid grid-cols-[2rem_4.5rem_1fr_auto] items-center gap-4 glass rounded-3xl p-2.5 pe-4 hover:border-accent hover:shadow-card sm:px-2.5">
                 <span className="text-2xl font-black text-fg-muted">{formatNumber(index + 2)}</span>
-                <span className="relative size-[4.5rem] bg-surface-sunken group-hover:bg-surface">
+                <span className="relative size-[4.5rem] overflow-hidden rounded-2xl bg-surface-sunken">
                   <span className="absolute inset-1.5">
                     <MediaImage src={product.cover} alt="" sizes="72px" fit="contain" />
                   </span>

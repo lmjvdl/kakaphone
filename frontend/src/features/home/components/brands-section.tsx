@@ -13,10 +13,10 @@ export function BrandsSection({ brands }: { brands: BrandMini[] }) {
   return (
     <section className="defer-render">
       <SectionHeader title={strings.brands} index="۰۲" />
-      <ul className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {brands.slice(0, MAX_BRANDS).map((brand) => (
-          <li key={brand.id} className="bg-surface">
-            <Link href={`/brand/${brand.slug}`} className="transition-smooth flex h-24 items-center justify-center gap-3 px-4 text-lg font-black hover:bg-fg hover:text-surface lg:h-28">
+          <li key={brand.id}>
+            <Link href={`/brand/${brand.slug}`} className="transition-smooth glass flex h-24 items-center justify-center gap-3 rounded-2xl px-4 text-lg font-black hover:border-accent hover:shadow-card lg:h-28">
               {brand.icon && (
                 <span className="relative size-9 shrink-0">
                   <MediaImage src={brand.icon} alt="" sizes="48px" fit="contain" />

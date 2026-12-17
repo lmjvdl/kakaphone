@@ -24,7 +24,7 @@ export function AmazingSection({ products }: { products: ProductListItem[] }) {
           </h2>
           <p className="max-w-xs text-sm leading-7 text-fg-muted">{strings.amazingIntro}</p>
           <p className="text-6xl font-black tracking-tighter tabular-nums">{formatNumber(products.length)}</p>
-          <Link href="/amazing" className="transition-smooth group inline-flex h-12 w-fit items-center gap-3 bg-accent px-6 text-sm font-black text-accent-fg hover:brightness-95">
+          <Link href="/amazing" className="transition-smooth group inline-flex h-12 w-fit items-center gap-3 rounded-full bg-accent px-6 text-sm font-black text-accent-fg hover:brightness-95">
             {strings.showAll}
             <ArrowUpLeft className="transition-smooth size-4 group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden />
           </Link>
