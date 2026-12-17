@@ -23,11 +23,13 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     )),
 )
 
+# Order matters: it becomes the display order, and brands with a logo in seed_media/brands come first.
 BRANDS: tuple[tuple[str, str], ...] = (
-    ("سامسونگ", "samsung"), ("اپل", "apple"), ("شیائومی", "xiaomi"), ("ریلمی", "realme"), ("آنر", "honor"), ("هوآوی", "huawei"),
-    ("نوکیا", "nokia"), ("پوکو", "poco"), ("موتورولا", "motorola"), ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
-    ("جی‌بی‌ال", "jbl"), ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
-    ("لیتو", "lito"), ("ایکس‌او", "xo"), ("سونی", "sony"), ("ساندیسک", "sandisk"),
+    ("سامسونگ", "samsung"), ("اپل", "apple"), ("شیائومی", "xiaomi"), ("آنر", "honor"), ("هوآوی", "huawei"), ("نوکیا", "nokia"),
+    ("موتورولا", "motorola"), ("جی‌بی‌ال", "jbl"), ("سونی", "sony"), ("ساندیسک", "sandisk"),
+    ("ریلمی", "realme"), ("پوکو", "poco"), ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
+    ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
+    ("لیتو", "lito"), ("ایکس‌او", "xo"),
 )
 
 # Illustration kind (see seed_media/png/<kind>-<palette>.png) used as the icon of each category and as demo product photos.

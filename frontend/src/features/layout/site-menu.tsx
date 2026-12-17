@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowUpLeft, Menu } from "lucide-react";
+import { ChevronLeft, Menu } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
+import { MediaImage } from "@/components/ui/media-image";
 import { Overlay } from "@/components/ui/overlay";
 import type { CategoryNode } from "@/features/catalog/schemas";
-import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 const secondary = [
@@ -16,7 +16,7 @@ const secondary = [
   { href: "/tickets", label: strings.support },
 ] as const;
 
-/** Menu button that opens a full-screen, numbered category index. */
+/** Menu button that opens a full-screen sheet: quick-link chips, then one frosted row per category. */
 export function SiteMenu({ categories }: { categories: CategoryNode[] }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -27,37 +27,43 @@ export function SiteMenu({ categories }: { categories: CategoryNode[] }) {
         aria-label={strings.menu}
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="transition-smooth flex size-11 items-center justify-center hover:bg-surface-sunken active:scale-90"
+        className="transition-smooth flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90"
       >
         <Menu aria-hidden className="size-5" />
       </button>
       <Overlay open={open} onClose={close} label={strings.browseCategories}>
-        <div className="grid gap-12 lg:grid-cols-[1fr_16rem]">
-          <nav aria-label={strings.browseCategories}>
-            <p className="mb-4 text-sm font-bold text-fg-muted">{strings.browseCategories}</p>
-            <ol>
-              {categories.map((category, index) => (
-                <li key={category.id} className="border-t border-border last:border-b">
-                  <Link
-                    href={`/category/${category.slug}`}
-                    onClick={close}
-                    className="transition-smooth group flex items-baseline gap-4 py-4 hover:ps-3 sm:py-5"
-                  >
-                    <span className="w-8 text-sm font-bold text-primary-ink tabular-nums">{formatNumber(index + 1).padStart(2, "۰")}</span>
-                    <span className="flex-1 text-3xl font-black tracking-tight sm:text-5xl">{category.name}</span>
-                    <ArrowUpLeft aria-hidden className="transition-smooth size-6 -translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
+        <div className="mx-auto flex max-w-2xl flex-col gap-6">
+          <nav aria-label={strings.quickLinks} className="grid grid-cols-2 gap-2">
+            {secondary.map((link) => (
+              <Link key={link.href} href={link.href} onClick={close} className="transition-smooth glass rounded-2xl px-4 py-3 text-sm font-bold hover:border-accent active:scale-[0.98]">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label={strings.browseCategories} className="flex flex-col gap-2">
+            <p className="px-1 text-xs font-bold text-fg-muted">{strings.browseCategories}</p>
+            <ol className="flex flex-col gap-2">
+              {categories.map((category) => (
+                <li key={category.id}>
+                  <Link href={`/category/${category.slug}`} onClick={close} className="transition-smooth glass group flex items-center gap-3 rounded-2xl p-2 pe-4 hover:border-accent active:scale-[0.98]">
+                    <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-surface-sunken">
+                      {category.icon && (
+                        <span className="absolute inset-1">
+                          <MediaImage src={category.icon} alt="" sizes="48px" fit="contain" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.95rem] font-black">{category.name}</span>
+                      {category.children.length > 0 && (
+                        <span className="block truncate text-xs text-fg-muted">{category.children.map((child) => child.name).join(" · ")}</span>
+                      )}
+                    </span>
+                    <ChevronLeft aria-hidden className="size-4 shrink-0 text-fg-muted" />
                   </Link>
                 </li>
               ))}
             </ol>
-          </nav>
-          <nav aria-label={strings.quickLinks} className="flex flex-col gap-3">
-            <p className="text-sm font-bold text-fg-muted">{strings.quickLinks}</p>
-            {secondary.map((link) => (
-              <Link key={link.href} href={link.href} onClick={close} className="transition-smooth w-fit border-b-2 border-transparent text-lg font-bold hover:border-primary">
-                {link.label}
-              </Link>
-            ))}
           </nav>
         </div>
       </Overlay>

@@ -24,10 +24,12 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
           <HeroPromoTiles />
         </div>
       </div>
-      <ul className="glass grid grid-cols-2 overflow-hidden rounded-3xl sm:grid-cols-4 sm:divide-x sm:divide-x-reverse sm:divide-border">
+      <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {values.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2.5 px-1 py-4 text-sm font-bold sm:px-5">
-            <Icon aria-hidden className="size-5 shrink-0 text-signal-ink" />
+          <li key={label} className="glass flex shrink-0 snap-start items-center gap-3 rounded-full p-1.5 pe-5 text-[0.8rem] font-bold sm:rounded-2xl sm:p-3 sm:pe-5 sm:text-sm">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-signal-ink sm:size-10">
+              <Icon aria-hidden className="size-[1.15rem]" />
+            </span>
             {label}
           </li>
         ))}

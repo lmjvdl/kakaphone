@@ -16,7 +16,7 @@ const arrow = "transition-smooth hidden size-11 glass items-center justify-cente
 /** Slide counter with thin segment bars and two square arrows, tucked into the plate's lower edge. */
 export function HeroControls({ labels, selected, onSelect, onPrev, onNext }: HeroControlsProps) {
   return (
-    <div className="absolute inset-x-6 bottom-5 flex items-center justify-between sm:inset-x-12">
+    <div className="absolute inset-x-5 bottom-4 flex items-center justify-between sm:inset-x-12">
       <div className="flex items-center gap-3">
         <span className="text-xs font-black tabular-nums">
           {formatNumber(selected + 1).padStart(2, "۰")} / {formatNumber(labels.length).padStart(2, "۰")}

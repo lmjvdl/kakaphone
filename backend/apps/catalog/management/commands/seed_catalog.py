@@ -9,7 +9,9 @@ from apps.catalog.seed_data import BRANDS, CATEGORIES, KIND_BY_SLUG
 from apps.catalog.services.category import refresh_category_path
 
 
-SEED_PNG = Path(__file__).resolve().parents[2] / "seed_media" / "png"
+SEED_MEDIA = Path(__file__).resolve().parents[2] / "seed_media"
+SEED_PNG = SEED_MEDIA / "png"
+SEED_BRANDS = SEED_MEDIA / "brands"
 
 
 def ensure_category(name: str, slug: str, parent: Category | None) -> Category:
@@ -29,6 +31,9 @@ class Command(BaseCommand):
             root = ensure_category(name, slug, None)
             for child_name, child_slug in children:
                 ensure_category(child_name, child_slug, root)
-        for name, slug in BRANDS:
-            Brand.objects.get_or_create(slug=slug, defaults={"name": name})
+        for position, (name, slug) in enumerate(BRANDS):
+            brand, _ = Brand.objects.get_or_create(slug=slug, defaults={"name": name, "sort_order": position})
+            logo = SEED_BRANDS / f"{slug}.png"
+            if not brand.icon and logo.exists():
+                brand.icon.save(f"{slug}.png", ContentFile(logo.read_bytes()), save=True)
         self.stdout.write(self.style.SUCCESS("catalog ready"))
