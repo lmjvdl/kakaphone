@@ -18,7 +18,7 @@ export function SectionHeader({ title, index, icon, href }: SectionHeaderProps) 
     <div className="mb-6 flex items-end justify-between gap-4 border-t border-fg pt-3 lg:mb-8">
       <div className="flex flex-col gap-1.5">
         {index && <span className="text-xs font-bold text-fg-muted">N° {index}</span>}
-        <h2 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-4xl">
+        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight sm:text-3xl">
           {icon}
           {title}
         </h2>

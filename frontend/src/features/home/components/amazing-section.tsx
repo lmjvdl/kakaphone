@@ -23,7 +23,7 @@ export function AmazingSection({ products }: { products: ProductListItem[] }) {
               <span aria-hidden className="size-2 rounded-full bg-accent-fg" />
               {formatNumber(products.length)} {strings.amazingCountLabel}
             </span>
-            <h2 className="text-4xl leading-tight font-black tracking-tight sm:text-5xl">{strings.amazing}</h2>
+            <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{strings.amazing}</h2>
             <p className="max-w-xs text-sm leading-7 font-medium opacity-80">{strings.amazingIntro}</p>
             <Link href="/amazing" className="transition-smooth group inline-flex h-12 items-center gap-3 rounded-full bg-primary ps-6 pe-4 text-sm font-black text-primary-fg hover:-translate-y-0.5">
               {strings.showAll}
