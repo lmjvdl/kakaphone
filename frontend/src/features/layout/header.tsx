@@ -28,8 +28,8 @@ export function Header({ categories }: { categories: CategoryNode[] }) {
               <SiteMenu categories={categories} />
             </div>
             <Link href="/" className="flex items-center gap-2.5 ps-1" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
-              <Image src="/brand/logo.png" alt="" width={36} height={36} priority className="dark:hidden" />
-              <Image src="/brand/logo-on-dark.png" alt="" width={36} height={36} priority className="hidden dark:block" />
+              <Image src="/brand/logo.png" alt="" width={44} height={44} priority className="dark:hidden" />
+              <Image src="/brand/logo-on-dark.png" alt="" width={44} height={44} priority className="hidden dark:block" />
               <span className="hidden text-xl font-black tracking-tight sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
             </Link>
           </div>

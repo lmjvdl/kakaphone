@@ -29,8 +29,8 @@ export function FooterBrand() {
   return (
     <div className="flex flex-col gap-5">
       <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
-        <Image src="/brand/logo.png" alt="" width={48} height={48} className="dark:hidden" />
-        <Image src="/brand/logo-on-dark.png" alt="" width={48} height={48} className="hidden dark:block" />
+        <Image src="/brand/logo.png" alt="" width={56} height={56} className="dark:hidden" />
+        <Image src="/brand/logo-on-dark.png" alt="" width={56} height={56} className="hidden dark:block" />
         <span className="text-xl font-black text-primary-ink">{name}</span>
       </Link>
       <p className="max-w-md text-sm leading-7 text-fg-muted">
