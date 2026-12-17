@@ -29,7 +29,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           alt={product.title}
           sizes="(min-width: 1024px) 240px, 45vw"
           priority={priority}
-          className="transition-smooth mix-blend-multiply group-hover:scale-105 dark:mix-blend-normal"
+          className="transition-smooth group-hover:scale-105"
         />
         {product.discount_percent > 0 && (
           <span className="absolute start-2 top-2 z-10 rounded-full bg-primary px-2.5 py-1 text-xs font-black text-primary-fg">

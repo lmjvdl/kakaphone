@@ -29,3 +29,16 @@ BRANDS: tuple[tuple[str, str], ...] = (
     ("جی‌بی‌ال", "jbl"), ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
     ("لیتو", "lito"), ("ایکس‌او", "xo"), ("سونی", "sony"), ("ساندیسک", "sandisk"),
 )
+
+# Illustration kind (see seed_media/png/<kind>-<palette>.png) used as the icon of each category and as demo product photos.
+KIND_BY_SLUG: dict[str, str] = {
+    "mobile-phones": "phone", "samsung-phones": "phone", "apple-iphone": "phone", "xiaomi-phones": "phone", "realme-phones": "phone",
+    "honor-phones": "phone", "huawei-phones": "phone", "nokia-phones": "phone", "feature-phones": "phone",
+    "phone-accessories": "case", "cases-and-covers": "case", "screen-protectors": "glass", "cables-and-adapters": "cable",
+    "phone-holders": "holder", "memory-cards": "card",
+    "chargers-and-power-banks": "charger", "wall-chargers": "charger", "car-chargers": "charger", "wireless-chargers": "charger", "power-banks": "powerbank",
+    "audio": "earbuds", "bluetooth-earbuds": "earbuds", "headphones": "headphones", "wired-earphones": "headphones",
+    "smart-watches": "watch", "smartwatches": "watch", "smart-bands": "watch", "watch-straps": "watch",
+    "speakers-and-gaming": "speaker", "bluetooth-speakers": "speaker", "mobile-gamepads": "gamepad",
+}
+PALETTES = ("graphite", "sand", "ocean", "rose")
