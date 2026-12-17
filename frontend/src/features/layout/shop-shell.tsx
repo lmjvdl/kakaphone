@@ -6,6 +6,7 @@ import { getBestSellers, getCategoryTree } from "@/features/catalog/api";
 import { BottomNav } from "@/features/layout/bottom-nav";
 import { Footer } from "@/features/layout/footer/footer";
 import { Header } from "@/features/layout/header";
+import { VisitedTrail } from "@/features/layout/visited-trail";
 
 /** Page chrome: header, content, footer and the mobile glass bar. */
 export async function ShopShell({ children }: { children: ReactNode }) {
@@ -13,7 +14,10 @@ export async function ShopShell({ children }: { children: ReactNode }) {
   return (
     <CartProvider authenticated={authenticated}>
       <Header categories={categories} />
-      <main className="animate-fade-up page-container min-w-0 pt-6 pb-4">{children}</main>
+      <main className="animate-fade-up page-container min-w-0 py-1">
+        <VisitedTrail />
+        {children}
+      </main>
       <Footer categories={categories} bestSellers={bestSellers} />
       <BottomNav />
     </CartProvider>

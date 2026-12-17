@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { strings } from "@/lib/strings";
 
-/** Mobile-only back arrow; hidden on the home page where there is nowhere to go back to. */
+/** Back arrow shown on every page except the home page, where there is nowhere to go back to. */
 export function BackButton() {
   const router = useRouter();
   const pathname = usePathname();
@@ -15,7 +15,7 @@ export function BackButton() {
       type="button"
       aria-label={strings.back}
       onClick={() => router.back()}
-      className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90 lg:hidden"
+      className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90"
     >
       <ChevronRight className="size-5" aria-hidden />
     </button>
