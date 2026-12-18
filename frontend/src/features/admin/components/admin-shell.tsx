@@ -51,14 +51,14 @@ export function AdminShell({
                 className="flex h-12 items-center gap-2.5 px-1"
               >
                 <Image
-                  src="/brand/logo.png"
+                  src="/brand/logo-mark.png"
                   alt=""
                   width={36}
                   height={36}
                   className="shrink-0 dark:hidden"
                 />
                 <Image
-                  src="/brand/logo-on-dark.png"
+                  src="/brand/logo-mark-on-dark.png"
                   alt=""
                   width={36}
                   height={36}

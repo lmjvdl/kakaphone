@@ -20,15 +20,18 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   useEffect(() => {
     if (!embla) return;
     embla.on("select", onSelect);
+    const remeasure = () => embla.reInit();
+    window.addEventListener("load", remeasure);
     return () => {
       embla.off("select", onSelect);
+      window.removeEventListener("load", remeasure);
     };
   }, [embla, onSelect]);
   useAutoplay(embla, AUTOPLAY_MS);
 
   return (
     <section aria-roledescription="carousel" className="relative min-w-0">
-      <div ref={viewportRef} className="overflow-hidden rounded-card shadow-card">
+      <div ref={viewportRef} className="overflow-hidden rounded-3xl">
         <div className="flex">
           {slides.map((slide, index) => (
             <HeroSlideCard key={slide.href + slide.title} slide={slide} priority={index === 0} />

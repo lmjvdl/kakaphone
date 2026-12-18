@@ -16,7 +16,7 @@ const assurances = [
 /** Price, color picker and add-to-cart; sticks beside the content while scrolling on desktop. */
 export function ProductBuyBox({ product, returnNote }: { product: ProductDetail; returnNote?: ReactNode }) {
   return (
-    <aside className="flex flex-col gap-3 rounded-card border-t-4 border-primary bg-surface-raised p-4 ring-1 ring-border lg:sticky lg:top-36">
+    <aside className="flex flex-col gap-3 glass rounded-3xl p-5 lg:sticky lg:top-36">
       <ProductPurchase product={product}>
         {product.insurance_cost > 0 && (
           <p className="text-sm text-fg-muted">

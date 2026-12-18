@@ -22,10 +22,9 @@ export function SearchOverlay({ categories }: { categories: CategoryNode[] }) {
         type="button"
         aria-label={strings.searchTitle}
         onClick={() => setOpen(true)}
-        className="transition-smooth flex h-11 items-center gap-3 rounded-full border border-border bg-surface-raised ps-4 pe-5 text-sm text-fg-muted hover:border-fg active:scale-95 lg:w-64"
+        className="transition-smooth flex size-11 items-center justify-center hover:bg-surface-sunken active:scale-90"
       >
-        <Search aria-hidden className="size-4 shrink-0" />
-        <span className="hidden truncate lg:inline">{strings.search}</span>
+        <Search aria-hidden className="size-5" />
       </button>
       <Overlay open={open} onClose={close} label={strings.searchTitle}>
         <form action="/search" role="search" className="mx-auto flex max-w-4xl items-center gap-4 border-b-2 border-fg pb-3">
@@ -38,7 +37,7 @@ export function SearchOverlay({ categories }: { categories: CategoryNode[] }) {
             aria-label={strings.search}
             className="min-w-0 flex-1 bg-transparent text-2xl font-bold outline-none placeholder:text-fg-muted/60 sm:text-4xl"
           />
-          <button type="submit" className="transition-smooth h-11 shrink-0 rounded-full bg-primary px-6 text-sm font-black text-primary-fg active:scale-95">
+          <button type="submit" className="transition-smooth h-11 shrink-0 bg-primary px-6 text-sm font-black text-primary-fg hover:bg-accent hover:text-accent-fg">
             {strings.searchSubmit}
           </button>
         </form>
@@ -50,7 +49,7 @@ export function SearchOverlay({ categories }: { categories: CategoryNode[] }) {
                 <Link
                   href={`/category/${category.slug}`}
                   onClick={close}
-                  className="transition-smooth inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-bold hover:border-fg hover:bg-fg hover:text-surface"
+                  className="transition-smooth inline-flex h-11 items-center gap-2 border border-border px-5 text-sm font-bold hover:border-fg hover:bg-fg hover:text-surface"
                 >
                   {category.name}
                   <ArrowUpLeft aria-hidden className="size-4" />

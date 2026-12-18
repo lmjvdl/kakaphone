@@ -12,12 +12,13 @@ const brands: BrandMini[] = [
 describe("BrandsSection", () => {
   it("lists every brand, with or without a logo, as a link to its page", () => {
     render(<BrandsSection brands={brands} />);
-    const hrefs = screen.getAllByRole("link", { hidden: true }).map((l) => l.getAttribute("href"));
+    const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
     expect(hrefs).toEqual(expect.arrayContaining(["/brand/samsung", "/brand/apple"]));
   });
-  it("repeats the track once so the ticker loops without a seam", () => {
-    render(<BrandsSection brands={brands} />);
-    expect(screen.getAllByRole("link", { hidden: true })).toHaveLength(brands.length * 2);
+  it("caps the grid at twelve brands", () => {
+    const many: BrandMini[] = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `برند ${i + 1}`, slug: `b${i + 1}`, icon: null }));
+    render(<BrandsSection brands={many} />);
+    expect(screen.getAllByRole("link")).toHaveLength(12);
   });
   it("renders nothing when there are no brands", () => {
     const { container } = render(<BrandsSection brands={[]} />);
