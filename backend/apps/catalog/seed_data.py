@@ -23,9 +23,24 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     )),
 )
 
+# Order matters: it becomes the display order, and brands with a logo in seed_media/brands come first.
 BRANDS: tuple[tuple[str, str], ...] = (
-    ("سامسونگ", "samsung"), ("اپل", "apple"), ("شیائومی", "xiaomi"), ("ریلمی", "realme"), ("آنر", "honor"), ("هوآوی", "huawei"),
-    ("نوکیا", "nokia"), ("پوکو", "poco"), ("موتورولا", "motorola"), ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
-    ("جی‌بی‌ال", "jbl"), ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
-    ("لیتو", "lito"), ("ایکس‌او", "xo"), ("سونی", "sony"), ("ساندیسک", "sandisk"),
+    ("سامسونگ", "samsung"), ("اپل", "apple"), ("شیائومی", "xiaomi"), ("آنر", "honor"), ("هوآوی", "huawei"), ("نوکیا", "nokia"),
+    ("موتورولا", "motorola"), ("جی‌بی‌ال", "jbl"), ("سونی", "sony"), ("ساندیسک", "sandisk"), ("ریلمی", "realme"), ("پوکو", "poco"),
+    ("آنکر", "anker"), ("باسئوس", "baseus"), ("انرجایزر", "energizer"),
+    ("رسی", "recci"), ("ریمکس", "remax"), ("پرووان", "proone"), ("ترانیو", "tranyoo"), ("کلومن", "koluman"),
+    ("لیتو", "lito"), ("ایکس‌او", "xo"),
 )
+
+# Illustration kind (see seed_media/png/<kind>-<palette>.png) used as the icon of each category and as demo product photos.
+KIND_BY_SLUG: dict[str, str] = {
+    "mobile-phones": "phone", "samsung-phones": "phone", "apple-iphone": "phone", "xiaomi-phones": "phone", "realme-phones": "phone",
+    "honor-phones": "phone", "huawei-phones": "phone", "nokia-phones": "phone", "feature-phones": "phone",
+    "phone-accessories": "case", "cases-and-covers": "case", "screen-protectors": "glass", "cables-and-adapters": "cable",
+    "phone-holders": "holder", "memory-cards": "card",
+    "chargers-and-power-banks": "charger", "wall-chargers": "charger", "car-chargers": "charger", "wireless-chargers": "charger", "power-banks": "powerbank",
+    "audio": "earbuds", "bluetooth-earbuds": "earbuds", "headphones": "headphones", "wired-earphones": "headphones",
+    "smart-watches": "watch", "smartwatches": "watch", "smart-bands": "watch", "watch-straps": "watch",
+    "speakers-and-gaming": "speaker", "bluetooth-speakers": "speaker", "mobile-gamepads": "gamepad",
+}
+PALETTES = ("titanium", "midnight", "starlight", "desert")

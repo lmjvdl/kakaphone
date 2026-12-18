@@ -6,7 +6,7 @@ import { StreamedSections } from "@/features/home/components/streamed-sections";
 import { CategoriesSection } from "@/features/home/components/categories-section";
 import { SupportSection } from "@/features/home/components/support-section";
 import { HeroSection } from "@/features/home/components/hero-section";
-import { HeroSlider } from "@/features/home/components/hero-slider";
+import { defaultHeroSlides } from "@/features/home/hero-slides";
 import { StoreSection } from "@/features/home/components/store-section";
 import { publicEnv } from "@/lib/env/public";
 import { navigationJsonLd, pageAlternates, siteJsonLd } from "@/lib/seo";
@@ -26,8 +26,7 @@ export default async function HomePage() {
       ))}
       <JsonLd data={navigationJsonLd(categories)} />
       <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه موبایل و لوازم جانبی</h1>
-      <HeroSection />
-      {banners.length > 0 && <HeroSlider slides={banners} />}
+      <HeroSection slides={banners.length > 0 ? banners : defaultHeroSlides} />
       <CategoriesSection categories={categories} />
       <StreamedSections />
       <StoreSection />

@@ -17,7 +17,7 @@ describe("ProductCard", () => {
     render(<ProductCard product={product} />);
     expect(screen.getByRole("link")).toHaveAttribute("href", "/product/glass");
     expect(screen.getByText("آریا")).toBeInTheDocument();
-    expect(screen.getByText("۱۰٪")).toBeInTheDocument();
+    expect(screen.getByText("−۱۰٪")).toBeInTheDocument();
     expect(screen.getByText("ناموجود")).toBeInTheDocument();
   });
   it("shows a swatch per available color", () => {
