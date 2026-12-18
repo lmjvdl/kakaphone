@@ -92,10 +92,11 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
         <div className="flex flex-col gap-3 lg:col-span-4">
           <div className="flex flex-col gap-1.5">
-            <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
+            <Link href={`/brand/${product.brand.slug}`} className="transition-smooth flex w-fit items-center gap-2 text-xs font-black tracking-wide hover:text-signal-ink">
+              <span aria-hidden className="size-2 rounded-full bg-accent" />
               {product.brand.name}
             </Link>
-            <h1 className="text-lg leading-8 font-black lg:text-xl lg:leading-9">{product.title}</h1>
+            <h1 className="text-2xl leading-snug font-black tracking-tight lg:text-4xl lg:leading-[1.25]">{product.title}</h1>
             {summary && <ProductRatingLink summary={summary} />}
           </div>
           {product.short_description && <p className="line-clamp-3 text-sm leading-6 text-fg-muted">{product.short_description}</p>}
@@ -110,8 +111,8 @@ export default async function ProductPage({ params }: PageProps) {
         <ProductSpecs attributes={product.attributes} />
         {product.description && (
           <section id="description" className="scroll-mt-32">
-            <h2 className="mb-2 text-base font-bold">{strings.description}</h2>
-            <p className="max-w-4xl text-sm leading-7 whitespace-pre-line text-fg-muted">{product.description}</p>
+            <h2 className="mb-5 border-t border-fg pt-3 text-2xl font-black">{strings.description}</h2>
+            <p className="max-w-4xl leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
           </section>
         )}
       </div>
@@ -121,7 +122,7 @@ export default async function ProductPage({ params }: PageProps) {
       </div>
       {related.length > 0 && (
         <section>
-          <h2 className="mb-2 text-base font-bold">{strings.related}</h2>
+          <h2 className="mb-5 border-t border-fg pt-3 text-2xl font-black">{strings.related}</h2>
           <ProductGrid products={related} />
         </section>
       )}
