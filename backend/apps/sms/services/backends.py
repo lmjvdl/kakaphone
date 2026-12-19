@@ -1,3 +1,4 @@
+import json
 import logging
 from typing import Protocol
 
@@ -115,8 +116,54 @@ class IppanelBackend:
             raise SmsSendError(response.text) from error
 
 
+class PayamitoBackend:
+    """Payamito REST API (https://payamito.com/webservice): shared-line pattern when a pattern code is set, plain text otherwise."""
+
+    BASE = "https://rest.payamak-panel.com/api/SendSMS"
+
+    def __init__(self, provider: SmsProvider) -> None:
+        self.provider = provider
+
+    def _credentials(self) -> dict[str, str]:
+        return {"username": self.provider.username, "password": self.provider.password}
+
+    def _call(self, method: str, data: dict[str, str]) -> dict[str, object]:
+        response = httpx.post(f"{self.BASE}/{method}", data=data, timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+        try:
+            body = response.json()
+        except ValueError as error:
+            raise SmsSendError(response.text) from error
+        if response.status_code != 200 or not isinstance(body, dict):
+            raise SmsSendError(response.text)
+        return body
+
+    @staticmethod
+    def _accepted(body: dict[str, object]) -> bool:
+        """Success carries one or more numeric recIds (long numbers); failures carry a short error code such as 0, 2 or -4."""
+        ids = str(body.get("Value", "")).split(",")
+        return body.get("RetStatus") == 1 and all(item.isdigit() and len(item) > 5 for item in ids)
+
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
+        if pattern_code:
+            data = {**self._credentials(), "to": mobile, "bodyId": pattern_code, "text": ";".join((params or {}).values())}
+            body = self._call("BaseServiceNumber", data)
+        else:
+            body = self._call("SendSMS", {**self._credentials(), "to": mobile, "from": self.provider.sender, "text": text})
+        if not self._accepted(body):
+            raise SmsSendError(json.dumps(body, ensure_ascii=False))
+        return json.dumps(body, ensure_ascii=False)
+
+    def credit(self) -> str:
+        """Remaining credit as reported by the panel."""
+        body = self._call("GetCredit", self._credentials())
+        if body.get("RetStatus") != 1:
+            raise SmsSendError(json.dumps(body, ensure_ascii=False))
+        return str(body.get("Value", ""))
+
+
 _BACKENDS = {
     SmsProviderKind.IPPANEL: IppanelBackend,
+    SmsProviderKind.PAYAMITO: PayamitoBackend,
     SmsProviderKind.CONSOLE: ConsoleBackend,
     SmsProviderKind.KAVENEGAR: KavenegarBackend,
     SmsProviderKind.MELIPAYAMAK: MelipayamakBackend,

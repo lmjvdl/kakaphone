@@ -8,6 +8,7 @@ class SmsProviderKind(models.TextChoices):
     KAVENEGAR = "kavenegar", "کاوه‌نگار"
     MELIPAYAMAK = "melipayamak", "ملی‌پیامک"
     IPPANEL = "ippanel", "آی‌پی‌پنل"
+    PAYAMITO = "payamito", "پیامیتو"
 
 
 class SmsProvider(TimeStampedModel):
@@ -39,7 +40,7 @@ class SmsAudience(models.TextChoices):
 class SmsTemplate(TimeStampedModel):
     """Message body with {placeholders}, addressed by a stable key.
 
-    `pattern_code` is the approved pattern id at the provider (ippanel); when set, the provider sends the
+    `pattern_code` is the approved pattern id at the provider (ippanel code, payamito bodyId); when set, the provider sends the
     pattern with the placeholder values instead of free text.
     """
 

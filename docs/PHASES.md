@@ -74,6 +74,11 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] DB indexes on hot filters; trigram GIN indexes for search (PostgreSQL-only migration, NOT yet run on a real PostgreSQL); query-count regression tests; cached category tree
 - [x] Backend test suite verified on real PostgreSQL 18 (migrations, trigram indexes, JSON tag filter). Docker Compose stack built and run (PostgreSQL 18, Redis, gunicorn, Celery worker+beat, Next.js standalone, nginx) and the 48-check smoke test passes against it. Not done: reduce baseline client JS (~230 KB gzip per page)
 
+## Kakaphone production integrations (2026-12)
+- [x] SMS: provider kind `payamito` (REST: shared-line pattern via `BaseServiceNumber` with `bodyId` and `;`-joined variables, plain `SendSMS`, `GetCredit`); setup in `docs/sms-payamito.md`
+- [ ] Payment: Sadad (Bank Melli) gateway, pending bank documentation and credentials
+- [ ] Cutover of kakaphone.com from the old WordPress site (301 redirects from old URLs)
+
 ## Phase 10 — QA, docs, release
 - [x] Full test suites (backend 171 + 1 PostgreSQL-only, frontend 48) and a live end-to-end smoke test (scripts/smoke_test.py, 48 checks)
 - [x] Persian docs: README.md, docs/backend.md, frontend.md, admin-guide.md, deployment.md
