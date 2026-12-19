@@ -3,11 +3,12 @@ from rest_framework.routers import DefaultRouter
 
 from apps.marketplace.views.admin import FeedLogViewSet, MarketplaceViewSet, PushLogViewSet
 from apps.marketplace.views.feed import FeedView
-from apps.marketplace.views.torob import TorobProductsView
+from apps.marketplace.views.torob import TorobOrdersView, TorobProductsView
 
 urlpatterns = [
     path("feed/<slug:slug>/", FeedView.as_view(), name="marketplace-feed"),
     path("torob/v3/products", TorobProductsView.as_view(), name="torob-products-v3"),
+    path("torob/v1/orders", TorobOrdersView.as_view(), name="torob-orders-v1"),
 ]
 
 router = DefaultRouter()
