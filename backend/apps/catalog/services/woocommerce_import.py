@@ -6,6 +6,7 @@ from urllib.parse import unquote
 
 import httpx
 from django.core.files.base import ContentFile
+from django.db import transaction
 from django.utils.text import slugify
 
 from apps.brands.models import Brand
@@ -66,6 +67,7 @@ def download_image(url: str) -> bytes:
     return httpx.get(url, headers=BROWSER_HEADERS, timeout=60, follow_redirects=True).raise_for_status().content
 
 
+@transaction.atomic
 def import_product(data: dict, fetch: Callable[[str], bytes] = download_image) -> tuple[Product, bool]:
     """Create (or skip, when the slug exists) one product from a Store API payload."""
     slug = slugify(unquote(data["slug"]), allow_unicode=True)[:220]
@@ -80,7 +82,7 @@ def import_product(data: dict, fetch: Callable[[str], bytes] = download_image) -
     owner, _ = Owner.objects.get_or_create(name=STORE_OWNER)
     product = Product.objects.create(
         title=title, slug=slug, sku=f"WP{data['id']}", brand=pick_brand(title, [b["name"] for b in data["brands"]]), category=category, owner=owner,
-        short_description=html_to_text(data["short_description"])[:300].replace("\n", " ، "), description=html_to_text(data["description"]),
+        short_description=html_to_text(data["short_description"]).replace("\n", " ، ")[:300], description=html_to_text(data["description"]),
         price=regular or current, discount_percent=discount, is_active=True, **_dimensions(category.slug),
     )
     for position, image in enumerate(data["images"]):
