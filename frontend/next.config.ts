@@ -28,6 +28,13 @@ const securityHeaders = [
 const htmlLimitedBots =
   /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|Yeti|googleweblight|torob|SemrushBot|AhrefsBot/i;
 
+/** Old WordPress/WooCommerce addresses mapped to their equivalents so existing search rankings and links survive. */
+const legacyRedirects = ([
+  ["/shop", "/products"], ["/contact-us", "/contact"], ["/about-us", "/contact"], ["/blog", "/articles"],
+  ["/my-account", "/profile"], ["/wishlist", "/profile"], ["/compare", "/products"], ["/sample-page", "/"],
+  ["/سیاست-حفظ-حریم-خصوصی", "/privacy"], ["/product-category/:path*", "/products"], ["/برند/:slug", "/brand/:slug"],
+] as const).map(([source, destination]) => ({ source: `${source}{/}?`, destination: destination as string, permanent: true }));
+
 const mediaUrl = new URL(process.env.NEXT_PUBLIC_MEDIA_URL ?? "http://localhost:8000");
 
 const nextConfig: NextConfig = {
@@ -51,6 +58,9 @@ const nextConfig: NextConfig = {
         pathname: "/media/**",
       },
     ],
+  },
+  async redirects() {
+    return legacyRedirects;
   },
   async headers() {
     return [
