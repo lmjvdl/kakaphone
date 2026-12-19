@@ -137,7 +137,7 @@ def test_login_code_sms_ends_with_the_web_otp_line() -> None:
     from apps.sms.default_templates import DEFAULT_TEMPLATES
 
     body = DEFAULT_TEMPLATES["otp_login"][2]
-    assert body.rstrip().splitlines()[-1] == "@kakaphone.example #{code}"
+    assert body.rstrip().splitlines()[-1] == "@kakaphone.com #{code}"
 
 
 def test_feedback_reply_uses_a_non_numeric_variable_name() -> None:

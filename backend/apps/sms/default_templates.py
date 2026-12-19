@@ -6,7 +6,7 @@ ADMIN = "admin"
 # key -> (title, audience, body)
 DEFAULT_TEMPLATES: dict[str, tuple[str, str, str]] = {
     # The last line `@<host> #<code>` lets Android Chrome fill the code through the Web OTP API.
-    "otp_login": ("کد ورود", CUSTOMER, "کد ورود شما به کاکافون: {code}\n\n@kakaphone.example #{code}"),
+    "otp_login": ("کد ورود", CUSTOMER, "کد ورود شما به کاکافون: {code}\n\n@kakaphone.com #{code}"),
     "order_paid": ("پرداخت موفق", CUSTOMER, "سفارش {order_number} با مبلغ {total} تومان ثبت شد. از خرید شما سپاسگزاریم."),
     "order_shipped": ("ارسال سفارش", CUSTOMER, "سفارش {order_number} ارسال شد. کد رهگیری: {tracking_code}"),
     "ticket_reply": ("پاسخ تیکت", CUSTOMER, "پشتیبانان به تیکت {ticket_number} شما پاسخ دادند. برای مشاهده وارد حساب خود شوید."),
