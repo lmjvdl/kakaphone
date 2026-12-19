@@ -14,12 +14,14 @@ from apps.payments.services.types import GatewayError, StartResult, VerifyResult
 API = "https://sadad.shaparak.ir/VPG/api/v0"
 PURCHASE_URL = "https://sadad.shaparak.ir/VPG/Purchase"
 OK_CODE = 0
+TRIPLE_DES_KEY_BYTES = 24
 
 
 def sign(data: str, terminal_key: str) -> str:
     """Bank Melli SignData: Triple-DES (ECB, PKCS7) of the data under the base64 terminal key, base64-encoded."""
     try:
-        key = base64.b64decode(terminal_key, validate=True)
+        # Newer terminal keys decode to more than 24 bytes; like the official sample (PHP OpenSSL des-ede3) only the first 24 are used.
+        key = base64.b64decode(terminal_key, validate=True)[:TRIPLE_DES_KEY_BYTES]
         encryptor = Cipher(TripleDES(key), modes.ECB()).encryptor()
     except ValueError as error:
         raise GatewayError("Sadad terminal key is invalid") from error
