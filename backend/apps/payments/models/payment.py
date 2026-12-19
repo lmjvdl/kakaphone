@@ -7,6 +7,7 @@ class GatewayKind(models.TextChoices):
     ZARINPAL = "zarinpal", "زرین‌پال"
     ZIBAL = "zibal", "زیبال"
     DIGIPAY = "digipay", "دیجی‌پی (اعتباری و اقساطی)"
+    SADAD = "sadad", "سداد (بانک ملی)"
     FAKE = "fake", "درگاه آزمایشی"
 
 
@@ -16,6 +17,8 @@ class PaymentGateway(TimeStampedModel):
     kind = models.CharField(max_length=20, choices=GatewayKind.choices)
     title = models.CharField(max_length=100)
     merchant_id = models.CharField(max_length=255, blank=True)
+    terminal_id = models.CharField(max_length=60, blank=True, help_text="Sadad terminal id.")
+    terminal_key = models.CharField(max_length=255, blank=True, help_text="Sadad terminal key (base64); write-only in the admin API.")
     sandbox = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_default = models.BooleanField(default=False)

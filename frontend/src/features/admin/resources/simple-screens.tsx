@@ -29,7 +29,7 @@ const providerKinds = [
   { value: "ippanel", label: "آی‌پی‌پنل" }, { value: "payamito", label: "پیامیتو" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "sadad", label: "سداد (بانک ملی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
@@ -277,6 +277,8 @@ export function GatewaysScreen() {
     { name: "title", label: "عنوان", kind: "text", required: true },
     { name: "kind", label: "درگاه", kind: "select", required: true, options: gatewayKinds },
     { name: "merchant_id", label: "مرچنت‌کد", kind: "password", secret: true, ltr: true },
+    { name: "terminal_id", label: "شماره ترمینال (فقط سداد)", kind: "text", ltr: true },
+    { name: "terminal_key", label: "کلید ترمینال (فقط سداد)", kind: "password", secret: true, ltr: true },
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
