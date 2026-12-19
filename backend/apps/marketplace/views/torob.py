@@ -1,7 +1,9 @@
+from datetime import datetime
 from typing import Any
 from urllib.parse import unquote, urlparse
 
 from django.http import JsonResponse
+from django.utils.dateparse import parse_datetime
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.views import APIView
@@ -10,9 +12,11 @@ from apps.marketplace.models import Marketplace, MarketplaceKind
 from apps.marketplace.selectors.feed import feed_products
 from apps.marketplace.services.torob_auth import is_valid_torob_token
 from apps.marketplace.services.torob_items import build_torob_item
+from apps.marketplace.services.torob_orders import build_torob_order, torob_orders
 
 API_VERSION = "torob_api_v3"
 PAGE_SIZE = 100
+MAX_ORDERS_LIMIT = 1000
 SORTS = {"date_added_desc": ("-created_at", "-id"), "date_updated_desc": ("-updated_at", "-id"), "product_id_desc": ("-id",)}
 
 
@@ -101,3 +105,36 @@ class TorobProductsView(APIView):
         has_more = len(rows) > PAGE_SIZE
         rows = rows[:PAGE_SIZE]
         return _result([build_torob_item(p, marketplace) for p in rows], page=None, total=None, max_pages=None, next_cursor=str(rows[-1].pk) if has_more else None)
+
+
+def _after_timestamp(raw: str | None) -> datetime:
+    parsed = parse_datetime(raw.replace(" ", "+")) if raw else None  # a "+" in a query string arrives as a space
+    if parsed is None or parsed.tzinfo is None:
+        raise BadRequest("purchase_timestamp_gt must be an ISO 8601 UTC timestamp")
+    return parsed
+
+
+def _limit(raw: str | None) -> int:
+    if raw is None or not raw.isdigit() or not 1 <= int(raw) <= MAX_ORDERS_LIMIT:
+        raise BadRequest("limit must be between 1 and 1000")
+    return int(raw)
+
+
+class TorobOrdersView(APIView):
+    """Torob Order Tracking API v1: orders that came from a Torob click, pulled by Torob with a signed JWT."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+    throttle_classes: list = []
+
+    def get(self, request: Request) -> JsonResponse:
+        if not is_valid_torob_token(request.headers.get("X-Torob-Token", ""), request.headers.get("X-Torob-Token-Version", ""), request.get_host()):
+            return JsonResponse({"error": "unauthorized"}, status=401)
+        marketplace = Marketplace.objects.filter(kind=MarketplaceKind.TOROB, is_active=True).order_by("id").first()
+        if marketplace is None or not marketplace.order_tracking_enabled:
+            return JsonResponse({"error": "order tracking is disabled"}, status=403)
+        try:
+            after, limit = _after_timestamp(request.query_params.get("purchase_timestamp_gt")), _limit(request.query_params.get("limit"))
+        except BadRequest as error:
+            return JsonResponse({"error": str(error)}, status=400)
+        return JsonResponse({"success": True, "data": [build_torob_order(o) for o in torob_orders(after, limit)]}, json_dumps_params={"ensure_ascii": False})
