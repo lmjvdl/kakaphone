@@ -76,6 +76,7 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 
 ## Kakaphone production integrations (2026-12)
 - [x] SMS: provider kind `payamito` (REST: shared-line pattern via `BaseServiceNumber` with `bodyId` and `;`-joined variables, plain `SendSMS`, `GetCredit`); setup in `docs/sms-payamito.md`
+- [x] Catalog migration from the old WooCommerce shop: `manage.py import_woocommerce` (public Store API; idempotent; keeps product slugs so `/product/<slug>` URLs stay valid) and 308 redirects for the old WordPress pages in `next.config.ts`
 - [ ] Payment: Sadad (Bank Melli) gateway, pending bank documentation and credentials
 - [ ] Cutover of kakaphone.com from the old WordPress site (301 redirects from old URLs)
 
