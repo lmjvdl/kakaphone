@@ -1,7 +1,7 @@
 import httpx
 from django.core.management.base import BaseCommand
 
-from apps.catalog.services.woocommerce_import import import_product
+from apps.catalog.services.woocommerce_import import BROWSER_HEADERS, import_product
 
 
 class Command(BaseCommand):
@@ -17,7 +17,7 @@ class Command(BaseCommand):
         created = skipped = 0
         page = 1
         while True:
-            batch = httpx.get(url, params={"per_page": 50, "page": page}, timeout=60).raise_for_status().json()
+            batch = httpx.get(url, params={"per_page": 50, "page": page}, headers=BROWSER_HEADERS, timeout=60).raise_for_status().json()
             if not batch:
                 break
             for data in batch:
