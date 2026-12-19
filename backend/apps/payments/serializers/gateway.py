@@ -5,14 +5,18 @@ from apps.payments.models import Payment, PaymentGateway
 
 class PaymentGatewaySerializer(serializers.ModelSerializer):
     has_merchant_id = serializers.SerializerMethodField()
+    has_terminal_key = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentGateway
-        fields = ("id", "kind", "title", "merchant_id", "sandbox", "is_active", "is_default", "test_mobiles", "has_merchant_id")
-        extra_kwargs = {"merchant_id": {"write_only": True, "required": False}}
+        fields = ("id", "kind", "title", "merchant_id", "terminal_id", "terminal_key", "sandbox", "is_active", "is_default", "test_mobiles", "has_merchant_id", "has_terminal_key")
+        extra_kwargs = {"merchant_id": {"write_only": True, "required": False}, "terminal_key": {"write_only": True, "required": False}}
 
     def get_has_merchant_id(self, obj: PaymentGateway) -> bool:
         return bool(obj.merchant_id)
+
+    def get_has_terminal_key(self, obj: PaymentGateway) -> bool:
+        return bool(obj.terminal_key)
 
     def validate(self, attrs):
         if attrs.get("is_default"):
