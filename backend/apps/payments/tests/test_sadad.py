@@ -75,3 +75,8 @@ def test_verify_skips_the_bank_when_the_customer_cancelled_or_the_token_differs(
         assert not gateway.verify(payment, {"token": "TOK", "ResCode": "17"}).ok
         assert not gateway.verify(payment, {"token": "OTHER", "ResCode": "0"}).ok
     post.assert_not_called()
+
+
+def test_sign_uses_the_first_24_bytes_of_a_longer_terminal_key() -> None:
+    long_key = base64.b64encode(b"0123456789abcdef01234567" + b"EXTRA-IGNORED").decode()
+    assert sign("T1;42;10000", long_key) == sign("T1;42;10000", KEY)
