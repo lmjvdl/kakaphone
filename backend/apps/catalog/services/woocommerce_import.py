@@ -17,6 +17,8 @@ from apps.owners.models import Owner
 STORE_OWNER = "فروشگاه"
 FALLBACK_BRAND = ("متفرقه", "misc")
 IN_STOCK_QUANTITY = 1
+# The old host rejects the default HTTP-library agent.
+BROWSER_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
 # First matching pattern wins; titles are more reliable than the old category tree.
 CATEGORY_RULES: tuple[tuple[str, str], ...] = (
     (r"گلس|محافظ صفحه", "screen-protectors"), (r"پاور ?بانک", "power-banks"), (r"هدفون|هندزفری|ایرباد", "bluetooth-earbuds"),
@@ -61,7 +63,7 @@ def _dimensions(category_slug: str) -> dict[str, int]:
 
 
 def download_image(url: str) -> bytes:
-    return httpx.get(url, timeout=60, follow_redirects=True).raise_for_status().content
+    return httpx.get(url, headers=BROWSER_HEADERS, timeout=60, follow_redirects=True).raise_for_status().content
 
 
 def import_product(data: dict, fetch: Callable[[str], bytes] = download_image) -> tuple[Product, bool]:
