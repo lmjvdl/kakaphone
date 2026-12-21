@@ -7,7 +7,11 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     )),
     ("لوازم جانبی گوشی", "phone-accessories", (
         ("قاب و کاور", "cases-and-covers"), ("گلس و محافظ صفحه", "screen-protectors"), ("کابل و مبدل", "cables-and-adapters"),
-        ("هولدر و پایه نگهدارنده", "phone-holders"), ("کارت حافظه", "memory-cards"),
+        ("هولدر و پایه نگهدارنده", "phone-holders"),
+    )),
+    ("حافظه و ذخیره‌سازی", "storage", (
+        ("کارت حافظه", "memory-cards"), ("فلش مموری", "usb-flash-drives"), ("فلش OTG موبایل", "otg-flash-drives"),
+        ("هارد و SSD اکسترنال", "external-drives"), ("کارت‌خوان و مبدل OTG", "card-readers"),
     )),
     ("شارژر و پاوربانک", "chargers-and-power-banks", (
         ("شارژر دیواری", "wall-chargers"), ("شارژر فندکی خودرو", "car-chargers"), ("شارژر بی‌سیم", "wireless-chargers"), ("پاوربانک", "power-banks"),
@@ -37,7 +41,8 @@ KIND_BY_SLUG: dict[str, str] = {
     "mobile-phones": "phone", "samsung-phones": "phone", "apple-iphone": "phone", "xiaomi-phones": "phone", "realme-phones": "phone",
     "honor-phones": "phone", "huawei-phones": "phone", "nokia-phones": "phone", "feature-phones": "phone",
     "phone-accessories": "case", "cases-and-covers": "case", "screen-protectors": "glass", "cables-and-adapters": "cable",
-    "phone-holders": "holder", "memory-cards": "card",
+    "phone-holders": "holder",
+    "storage": "card", "memory-cards": "card", "usb-flash-drives": "card", "otg-flash-drives": "card", "external-drives": "powerbank", "card-readers": "cable",
     "chargers-and-power-banks": "charger", "wall-chargers": "charger", "car-chargers": "charger", "wireless-chargers": "charger", "power-banks": "powerbank",
     "audio": "earbuds", "bluetooth-earbuds": "earbuds", "headphones": "headphones", "wired-earphones": "headphones",
     "smart-watches": "watch", "smartwatches": "watch", "smart-bands": "watch", "watch-straps": "watch",
