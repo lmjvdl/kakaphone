@@ -57,9 +57,14 @@ export const quoteSchema = z.object({
   pickup: pickupSchema.nullable(),
   discount_code: z.string(),
   discount_amount: z.number(),
+  gateway_fee: z.number(),
   total: z.number(),
 });
 
 export const discountCheckSchema = z.object({ code: z.string(), discount_amount: z.number() });
 
 export const checkoutResultSchema = z.object({ order_number: z.string(), payment_url: z.string() });
+
+export const paymentGatewaySchema = z.object({ id: z.number(), kind: z.string(), title: z.string(), is_default: z.boolean(), icon: z.string().nullable(), fee_percent: z.string() });
+export const paymentGatewaysSchema = z.array(paymentGatewaySchema);
+export type PaymentGatewayOption = z.infer<typeof paymentGatewaySchema>;
