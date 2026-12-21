@@ -14,6 +14,7 @@ from apps.orders.serializers.order import (
 )
 from apps.orders.services.checkout import create_order, quote_checkout
 from apps.orders.services.status import change_status
+from apps.payments.selectors.gateway import active_gateway
 from apps.payments.services.payment import start_payment
 from apps.shipping.messages import SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
@@ -32,9 +33,9 @@ class CheckoutQuoteView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""))
+        quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), active_gateway(request.user, data.get("gateway_id")))
         return success_response({
-            "discount_code": quote.discount_code, "discount_amount": quote.discount_amount,
+            "gateway_fee": quote.gateway_fee, "discount_code": quote.discount_code, "discount_amount": quote.discount_amount,
             "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
             "shipping_cost": quote.shipping.amount if quote.shipping else None,
             "shipping_provider": quote.shipping.provider if quote.shipping else None,
@@ -61,8 +62,9 @@ class CheckoutView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"], request.headers.get("X-Torob-Clid", ""))
-        payment_url = start_payment(order)
+        gateway = active_gateway(request.user, data.get("gateway_id"))
+        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"], request.headers.get("X-Torob-Clid", ""), gateway)
+        payment_url = start_payment(order, gateway)
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 
 

@@ -12,6 +12,7 @@ import { useDelayedFlag } from "@/lib/hooks/use-delayed-flag";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
+import { GatewayPicker } from "@/features/checkout/components/gateway-picker";
 import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
 import { AddressForm } from "@/features/checkout/components/address-form";
 import { ShippingSection, type ShippingState } from "@/features/checkout/components/shipping-section";
@@ -53,19 +54,32 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   /** Provider the customer confirmed in-store pickup for, so changing the method asks again. */
   const [pickupConfirmedFor, setPickupConfirmedFor] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
+  const [gatewayId, setGatewayId] = useState<number | null>(null);
 
-  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
+  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${gatewayId ?? "default"}:${attempt}`;
   useEffect(() => {
     if (requestKey === null || selected === null) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}) }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
       setOutcome({ key: requestKey, data: result.ok ? result.data : null, message: result.ok ? "" : result.message });
     });
     return () => {
       active = false;
     };
-  }, [requestKey, selected, providerId, discountCode]);
+  }, [requestKey, selected, providerId, discountCode, gatewayId]);
+
+  useEffect(() => {
+    /** Coming back from the gateway via the browser's back button restores this page frozen mid-payment. */
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setPaying(false);
+      setAttempt((count) => count + 1);
+      void reload();
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [reload]);
 
   const current = outcome?.key === requestKey ? outcome : null;
   const quote = current?.data ?? null;
@@ -78,7 +92,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
     setPaying(true);
     track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}) }, schema: checkoutResultSchema });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -124,12 +138,14 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         {requestKey !== null && (
           <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
+        <GatewayPicker selectedId={gatewayId} onSelect={setGatewayId} />
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary
           itemsTotal={quote?.items_total ?? cart.items_total}
           insuranceTotal={quote?.insurance_total ?? cart.insurance_total}
           discountAmount={quote?.discount_amount ?? 0}
+          gatewayFee={quote?.gateway_fee ?? 0}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
           shippingNeedsCoordination={quote?.shipping_needs_coordination ?? false}
