@@ -32,12 +32,14 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
         type="button"
         onClick={() => current && setOpen(true)}
         aria-label={`مشاهده‌ی تصویر ${title}`}
-        className="relative mx-auto aspect-[4/3] w-full cursor-zoom-in sm:aspect-square overflow-hidden rounded-card border border-border bg-surface-raised"
+        className="relative mx-auto aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-surface-sunken sm:aspect-square"
       >
-        <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" priority />
+        <span className="absolute inset-6 sm:inset-10">
+          <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" fit="contain" priority />
+        </span>
       </button>
       {slides.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="flex gap-3 overflow-x-auto p-1">
           {slides.map((slide, index) => (
             <button
               key={slide.key}
@@ -45,11 +47,11 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
               onClick={() => setActive(index)}
               aria-label={`${title} ${index + 1}`}
               className={cn(
-                "transition-smooth relative size-12 shrink-0 overflow-hidden rounded-xl border-2",
-                index === active ? "border-primary" : "border-transparent opacity-70 hover:opacity-100",
+                "transition-smooth relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface-sunken ring-offset-2 ring-offset-surface",
+                index === active ? "ring-2 ring-fg" : "opacity-70 hover:opacity-100",
               )}
             >
-              <MediaImage src={slide.src} alt="" sizes="48px" />
+              <MediaImage src={slide.src} alt="" sizes="64px" fit="contain" />
             </button>
           ))}
         </div>

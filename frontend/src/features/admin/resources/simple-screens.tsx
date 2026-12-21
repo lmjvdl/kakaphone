@@ -26,10 +26,10 @@ const dateCell = (key: string) => (row: Row) => (str(row, key) ? formatDateTime(
 
 const providerKinds = [
   { value: "console", label: "کنسول (آزمایشی)" }, { value: "kavenegar", label: "کاوه‌نگار" }, { value: "melipayamak", label: "ملی‌پیامک" },
-  { value: "ippanel", label: "آی‌پی‌پنل" },
+  { value: "ippanel", label: "آی‌پی‌پنل" }, { value: "payamito", label: "پیامیتو" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "sadad", label: "سداد (بانک ملی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
@@ -154,7 +154,7 @@ export function SmsProvidersScreen() {
     { key: "is_active", label: "وضعیت", render: active },
   ];
   const credit = (row: Row) =>
-    str(row, "kind") === "ippanel" ? (
+    ["ippanel", "payamito"].includes(str(row, "kind")) ? (
       <Button variant="soft" className="h-8 px-3" onClick={async () => {
         const result = await adminGet(`sms/providers/${num(row, "id")}/credit/`);
         notify(result);
@@ -163,7 +163,7 @@ export function SmsProvidersScreen() {
     ) : null;
   return (
     <ResourceCrud
-      title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند. برای آی‌پی‌پنل، کلید API و شماره خط ارسال را وارد کنید."
+      title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند. برای آی‌پی‌پنل، کلید API و شماره خط ارسال را وارد کنید؛ برای پیامیتو، نام کاربری و رمز عبور پنل (و شماره خط برای ارسال متن ساده)."
       endpoint="sms/providers/" columns={columns} fields={fields} extraActions={credit}
     />
   );
@@ -277,6 +277,8 @@ export function GatewaysScreen() {
     { name: "title", label: "عنوان", kind: "text", required: true },
     { name: "kind", label: "درگاه", kind: "select", required: true, options: gatewayKinds },
     { name: "merchant_id", label: "مرچنت‌کد", kind: "password", secret: true, ltr: true },
+    { name: "terminal_id", label: "شماره ترمینال (فقط سداد)", kind: "text", ltr: true },
+    { name: "terminal_key", label: "کلید ترمینال (فقط سداد)", kind: "password", secret: true, ltr: true },
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },

@@ -8,7 +8,7 @@ from apps.rbac.permissions import has_permission
 from apps.sms.codenames import SMS_LOG_VIEW, SMS_MANAGE
 from apps.sms.models import SmsAdminRecipient, SmsLog, SmsProvider, SmsProviderKind, SmsTemplate
 from apps.sms.serializers.provider import SmsAdminRecipientSerializer, SmsLogSerializer, SmsProviderSerializer, SmsTemplateSerializer, TestSmsSerializer
-from apps.sms.services.backends import IppanelBackend, SmsSendError, build_backend
+from apps.sms.services.backends import IppanelBackend, PayamitoBackend, SmsSendError, build_backend
 
 
 class SmsProviderViewSet(viewsets.ModelViewSet):
@@ -33,12 +33,13 @@ class SmsProviderViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"])
     def credit(self, request: Request, pk: str | None = None) -> Response:
-        """Remaining credit at the provider (ippanel only)."""
+        """Remaining credit at the provider (ippanel and payamito only)."""
         provider = self.get_object()
-        if provider.kind != SmsProviderKind.IPPANEL:
+        backend = build_backend(provider)
+        if not isinstance(backend, (IppanelBackend, PayamitoBackend)):
             return Response({"success": False, "message": "این سرویس‌دهنده استعلام اعتبار ندارد.", "data": None, "errors": None}, status=400)
         try:
-            credit = IppanelBackend(provider).credit()
+            credit = backend.credit()
         except (SmsSendError, OSError) as error:
             return Response({"success": False, "message": "استعلام اعتبار ناموفق بود.", "data": None, "errors": str(error)}, status=502)
         return success_response(data={"credit": credit}, message="اعتبار پنل دریافت شد.")

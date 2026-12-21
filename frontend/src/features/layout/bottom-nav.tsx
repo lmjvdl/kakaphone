@@ -18,7 +18,7 @@ const items = [
   { href: "/profile", label: strings.profile, icon: User, match: (p: string) => p.startsWith("/profile") || p.startsWith("/login") },
 ];
 
-/** Floating ink pill for mobile: icons only, the active tab expands into an orange capsule with its label. */
+/** Floating ink tab bar with an orange pill behind the active tab; hides while typing. */
 export function BottomNav() {
   const pathname = usePathname();
   const typing = useTextInputFocus();
@@ -27,29 +27,25 @@ export function BottomNav() {
       aria-label="ناوبری اصلی"
       inert={typing}
       className={cn(
-        "fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
-        typing && "pointer-events-none translate-y-[200%] opacity-0",
+        "fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] bg-primary text-primary-fg shadow-[0_18px_40px_-12px_var(--shadow-color)] ring-1 ring-fg/10 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
+        typing && "pointer-events-none translate-y-full opacity-0",
       )}
     >
-      <ul className="flex items-center gap-1 rounded-full bg-fg p-1.5 text-surface shadow-card">
+      <ul className="mx-auto flex max-w-lg gap-1 p-1.5">
         {items.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
-            <li key={href}>
+            <li key={href} className="flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                aria-label={label}
-                className={cn(
-                  "transition-smooth flex h-11 items-center justify-center gap-2 rounded-full text-xs font-black active:scale-90",
-                  active ? "bg-primary px-4 text-primary-fg" : "w-11 opacity-80",
-                )}
+                className={cn("transition-smooth relative flex flex-col items-center gap-1 rounded-[1.25rem] py-2 text-[0.68rem] active:scale-95", active ? "bg-accent font-black text-accent-fg" : "text-primary-fg/70")}
               >
                 <span className="relative">
-                  <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                  <Icon className="size-5" strokeWidth={active ? 2.2 : 1.6} />
                   {href === "/cart" && <CartBadge />}
                 </span>
-                {active && label}
+                {label}
               </Link>
             </li>
           );

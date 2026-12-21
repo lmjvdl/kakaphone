@@ -35,22 +35,22 @@ export function Overlay({ open, onClose, label, children, className }: OverlayPr
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-surface text-fg transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+        "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-surface/92 text-fg backdrop-blur-2xl transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
         open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0",
         className,
       )}
     >
-      <div className="page-container flex h-16 shrink-0 items-center justify-end lg:h-20">
+      <div className="page-container flex h-16 shrink-0 items-center justify-end">
         <button
           type="button"
           aria-label={strings.closeMenu}
           onClick={onClose}
-          className="transition-smooth flex size-11 items-center justify-center rounded-full border border-border hover:bg-surface-sunken active:scale-90"
+          className="transition-smooth glass flex size-10 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90"
         >
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <div className="page-container flex-1 pb-16">{children}</div>
+      <div className="page-container flex-1 pb-10">{children}</div>
     </div>
   );
 }

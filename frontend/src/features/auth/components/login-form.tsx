@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { LoginTerms } from "@/features/auth/components/login-terms";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { OtpInput } from "@/components/ui/otp-input";
 import { publicEnv } from "@/lib/env/public";
@@ -81,7 +82,7 @@ function MobileStep({ onSent }: { onSent: (mobile: string, fakeCode: string | nu
         </div>
       </Field>
       <Button type="submit" disabled={formState.isSubmitting} className="h-13 rounded-2xl text-base font-bold">{strings.sendCode}</Button>
-      <p className="text-center text-xs leading-6 text-fg-muted">{strings.loginTerms}</p>
+      <LoginTerms />
     </form>
   );
 }

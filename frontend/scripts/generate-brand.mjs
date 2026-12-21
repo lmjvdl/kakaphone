@@ -34,8 +34,8 @@ for (const file of ["lockup.svg", "lockup-on-dark.svg", "wordmark.svg", "wordmar
 }
 
 // 3. Assets the site itself uses.
-await raster("icon.svg", 1024).toFile(`${SITE}/logo.png`);
-await raster("icon-light.svg", 1024).toFile(`${SITE}/logo-on-dark.png`);
+await raster("icon.svg", 1024).toFile(`${SITE}/logo-mark.png`);
+await raster("icon-light.svg", 1024).toFile(`${SITE}/logo-mark-on-dark.png`);
 await raster("icon.svg", 256).toFile(`${SITE}/logo-256.png`);
 await raster("icon.svg", 1024).toFile(`${SITE}/logo-1024.png`);
 for (const f of ["mark.svg", "mark-on-dark.svg", "lockup.svg", "lockup-on-dark.svg"]) await copyFile(`${SRC}/${f}`, `${SITE}/${f}`);

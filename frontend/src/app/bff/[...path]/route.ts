@@ -10,13 +10,15 @@ import {
 import { BFF_PUBLIC_PATHS, isAllowedBffPath } from "@/lib/api/bff-allowlist";
 import { clientIpHeaders } from "@/lib/api/client-ip";
 import { serverEnv } from "@/lib/env/server";
+import { parseTorobClid, TOROB_CLID_COOKIE, TOROB_CLID_HEADER } from "@/lib/torob-clid";
 
 async function forward(request: NextRequest, path: string, token: string | undefined, body: ArrayBuffer | undefined) {
+  const clid = parseTorobClid(request.cookies.get(TOROB_CLID_COOKIE)?.value);
   const contentType = request.headers.get("content-type") ?? "application/json";
   const url = `${serverEnv.API_INTERNAL_URL}/${path}${request.nextUrl.search}`;
   return fetch(url, {
     method: request.method,
-    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(clid ? { [TOROB_CLID_HEADER]: clid } : {}) },
     body,
     cache: "no-store",
   });

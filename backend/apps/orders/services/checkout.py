@@ -1,6 +1,7 @@
 import secrets
 from dataclasses import dataclass
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.accounts.models import Address, User
@@ -15,6 +16,7 @@ from apps.inventory.services.stock import change_stock
 from apps.marketing.models import DiscountCode
 from apps.marketing.services import discount as discounts
 from apps.orders.models import Order, OrderItem
+from apps.orders.models.order import torob_clid_validator
 from apps.orders.services.status import record_status
 from apps.shipping.messages import PICKUP_CONFIRM_REQUIRED
 from apps.shipping.services.parcel import Parcel
@@ -88,6 +90,15 @@ def quote_checkout(user: User, address_id: int, provider_id: int | None = None, 
     return CheckoutQuote(cart, chosen, options, **applied)
 
 
+def valid_torob_clid(raw: str) -> str:
+    """The click id when it is well formed, else an empty string (a bad cookie must never block a purchase)."""
+    try:
+        torob_clid_validator(raw)
+    except ValidationError:
+        return ""
+    return raw
+
+
 def _new_number() -> str:
     while True:
         number = f"PK{secrets.randbelow(10**9):09d}"
@@ -96,7 +107,7 @@ def _new_number() -> str:
 
 
 @transaction.atomic
-def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False) -> Order:
+def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False, torob_clid: str = "") -> Order:
     """Snapshot the cart into a pending order, reserve stock and count the discount code use."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
@@ -114,7 +125,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
     products = priced_products(ids)
     order = Order.objects.create(
-        number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
+        number=_new_number(), user=user, torob_clid=valid_torob_clid(torob_clid), address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_needs_coordination=shipping.needs_coordination, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,

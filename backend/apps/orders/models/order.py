@@ -1,7 +1,12 @@
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 
 from apps.common.models import TimeStampedModel
+
+
+TOROB_CLID_MAX_LENGTH = 64
+torob_clid_validator = RegexValidator(r"^[A-Za-z0-9_-]{1,64}$", "Invalid Torob click id.")
 
 
 class OrderStatus(models.TextChoices):
@@ -47,6 +52,7 @@ class Order(TimeStampedModel):
     total = models.BigIntegerField()
 
     tracking_code = models.CharField(max_length=60, blank=True)
+    torob_clid = models.CharField(max_length=TOROB_CLID_MAX_LENGTH, blank=True, db_index=True, validators=[torob_clid_validator], help_text="Torob click id captured when the buyer arrived from Torob.")
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

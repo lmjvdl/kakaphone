@@ -137,7 +137,7 @@ def test_login_code_sms_ends_with_the_web_otp_line() -> None:
     from apps.sms.default_templates import DEFAULT_TEMPLATES
 
     body = DEFAULT_TEMPLATES["otp_login"][2]
-    assert body.rstrip().splitlines()[-1] == "@kakaphone.example #{code}"
+    assert body.rstrip().splitlines()[-1] == "@kakaphone.com #{code}"
 
 
 def test_feedback_reply_uses_a_non_numeric_variable_name() -> None:
@@ -146,3 +146,42 @@ def test_feedback_reply_uses_a_non_numeric_variable_name() -> None:
     from apps.sms.services.send import placeholders
 
     assert placeholders(DEFAULT_TEMPLATES["feedback_reply"][2]) == ["tracking_code"]
+
+
+@pytest.mark.django_db
+def test_payamito_pattern_and_plain_requests() -> None:
+    SmsProvider.objects.create(kind=SmsProviderKind.PAYAMITO, title="P", username="user", password="pass", sender="3000505", is_default=True)
+    SmsTemplate.objects.update_or_create(key="order_paid", defaults={"title": "t", "body": "سفارش {order_number} مبلغ {total}", "pattern_code": "1234"})
+    ok = MagicMock(status_code=200, text="{}")
+    ok.json.return_value = {"Value": "1234567890123456", "RetStatus": 1, "StrRetStatus": "Ok"}
+    with patch("apps.sms.services.backends.httpx.post", return_value=ok) as post:
+        send_template("order_paid", "09120000000", order_number="KP1", total="1,000")
+        send_message("09120000000", "plain text")
+    pattern_call, plain_call = post.call_args_list
+    assert pattern_call.args[0].endswith("/BaseServiceNumber")
+    assert pattern_call.kwargs["data"] == {"username": "user", "password": "pass", "to": "09120000000", "bodyId": "1234", "text": "KP1;1,000"}
+    assert plain_call.args[0].endswith("/SendSMS")
+    assert plain_call.kwargs["data"]["from"] == "3000505" and plain_call.kwargs["data"]["text"] == "plain text"
+    assert SmsLog.objects.filter(success=True).count() == 2
+
+
+@pytest.mark.django_db
+def test_payamito_error_code_is_logged_as_failure() -> None:
+    SmsProvider.objects.create(kind=SmsProviderKind.PAYAMITO, title="P", username="user", password="bad", is_default=True)
+    rejected = MagicMock(status_code=200, text="{}")
+    rejected.json.return_value = {"Value": "0", "RetStatus": 1, "StrRetStatus": "Ok"}
+    with patch("apps.sms.services.backends.httpx.post", return_value=rejected):
+        assert not send_message("09120000000", "x")
+    assert SmsLog.objects.get().success is False
+
+
+@pytest.mark.django_db
+def test_payamito_credit_endpoint() -> None:
+    provider = SmsProvider.objects.create(kind=SmsProviderKind.PAYAMITO, title="P", username="user", password="pass")
+    api = APIClient()
+    api.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
+    reply = MagicMock(status_code=200, text="{}")
+    reply.json.return_value = {"Value": "2500", "RetStatus": 1, "StrRetStatus": "Ok"}
+    with patch("apps.sms.services.backends.httpx.post", return_value=reply):
+        response = api.get(f"/api/admin/sms/providers/{provider.pk}/credit/")
+    assert response.status_code == 200 and response.json()["data"]["credit"] == "2500"

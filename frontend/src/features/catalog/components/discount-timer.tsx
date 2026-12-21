@@ -39,8 +39,8 @@ export function DiscountTimer({ endsAt, className }: DiscountTimerProps) {
       role="timer"
       aria-label={`${strings.discountEndsIn} ${text}`}
       className={cn(
-        "pointer-events-none flex items-center gap-1 rounded-full px-2 py-1 text-[11px] leading-none font-medium whitespace-nowrap backdrop-blur-sm",
-        urgent ? "bg-danger/90 text-danger-fg" : "bg-fg/75 text-surface",
+        "pointer-events-none flex items-center gap-1 px-1.5 py-1 text-[11px] leading-none font-bold whitespace-nowrap",
+        urgent ? "text-danger" : "text-fg-muted",
         className,
       )}
     >

@@ -1,6 +1,9 @@
 import random
 from datetime import timedelta
 
+from pathlib import Path
+
+from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -9,13 +12,21 @@ from apps.accounts.models import User
 from apps.brands.models import Brand
 from apps.owners.models import Owner
 from apps.orders.models import Order, OrderItem, OrderStatus
-from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Category, Product, ProductAttributeValue
-from apps.catalog.seed_data import CATEGORIES
+from apps.catalog.models import ProductImage, AttributeDefinition, AttributeKind, AttributeOption, Category, Product, ProductAttributeValue
+from apps.catalog.seed_data import CATEGORIES, KIND_BY_SLUG, PALETTES
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import set_stock
 
+SEED_PNG = Path(__file__).resolve().parents[2] / "seed_media" / "png"
 OWNERS = ["فروشگاه", "هماهنگ تجارت", "بازرگانی پارس"]
 
+
+PHONE_MODELS = {
+    "samsung-phones": ["Galaxy A55", "Galaxy A35", "Galaxy S24"], "apple-iphone": ["iPhone 15", "iPhone 14", "iPhone 13"],
+    "xiaomi-phones": ["Redmi Note 13", "Poco X6", "Redmi 13C"], "realme-phones": ["Realme C67", "Realme 12"],
+    "honor-phones": ["Honor X8b", "Honor 90"], "huawei-phones": ["Nova 11", "Y9a"], "nokia-phones": ["Nokia G22", "Nokia C32"], "feature-phones": ["Nokia 105", "Nokia 110"],
+}
+PHONE_BRANDS = {"samsung-phones": "samsung", "apple-iphone": "apple", "xiaomi-phones": "xiaomi", "realme-phones": "realme", "honor-phones": "honor", "huawei-phones": "huawei", "nokia-phones": "nokia", "feature-phones": "nokia"}
 
 MODELS = {
     "mobile-phones": ["Galaxy A55", "Galaxy A35", "Redmi Note 13", "Poco X6", "iPhone 15", "Realme C67", "Honor X8b"],
@@ -49,10 +60,12 @@ class Command(BaseCommand):
             leaf, root_slug = random.choice(leaves)
             discount = random.choice([0, 0, 10, 15, 20, 30])
             price = random.randrange(50, 900) * 10_000
+            brand = Brand.objects.get(slug=PHONE_BRANDS[leaf.slug]) if leaf.slug in PHONE_BRANDS else random.choice(brands)
+            title = f"گوشی {brand.name} {random.choice(PHONE_MODELS[leaf.slug])}" if leaf.slug in PHONE_BRANDS else f"{leaf.name} {brand.name} {random.choice(MODELS[root_slug])}"
             product, created = Product.objects.get_or_create(
                 sku=f"DEMO{i:03d}",
                 defaults={
-                    "title": f"{leaf.name} {random.choice(MODELS[root_slug])}", "slug": f"demo-{i}", "brand": random.choice(brands), "owner": random.choice(owners), "category": leaf,
+                    "title": title, "slug": f"demo-{i}", "brand": brand, "owner": random.choice(owners), "category": leaf,
                     "price": price, "cost_price": int(price * 0.65), "discount_percent": discount,
                     "discount_ends_at": now + timedelta(days=7) if discount else None,
                     "insurance_cost": random.choice([0, 500, 1000]), "weight_grams": random.randrange(1, 8) * 100,
@@ -62,6 +75,8 @@ class Command(BaseCommand):
                 },
             )
             if created:
+                art = SEED_PNG / f"{KIND_BY_SLUG[leaf.slug]}-{random.choice(PALETTES)}.png"
+                ProductImage.objects.create(product=product, image=ContentFile(art.read_bytes(), name=f"demo-{i}.png"), alt=product.title)
                 set_stock(product_id=product.pk, quantity=random.choice([0, 5, 40, 200]), kind=MovementKind.INITIAL)
                 ProductAttributeValue.objects.create(product=product, attribute=storage, value_number=random.choice([64, 128, 256, 512]))
                 ProductAttributeValue.objects.create(product=product, attribute=color, option=random.choice(options))
