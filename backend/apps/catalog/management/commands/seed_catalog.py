@@ -16,6 +16,9 @@ SEED_BRANDS = SEED_MEDIA / "brands"
 
 def ensure_category(name: str, slug: str, parent: Category | None) -> Category:
     category, _ = Category.objects.get_or_create(slug=slug, defaults={"name": name, "parent": parent})
+    if category.parent != parent:
+        category.parent = parent
+        category.save(update_fields=["parent"])
     if not category.icon:
         category.icon.save(f"{slug}.webp", ContentFile((SEED_ICONS / f"{slug}.webp").read_bytes()), save=True)
     return refresh_category_path(category)
