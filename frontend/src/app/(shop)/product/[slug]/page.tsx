@@ -1,3 +1,4 @@
+import { ProductDescription } from "@/features/catalog/components/product-description";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -112,7 +113,7 @@ export default async function ProductPage({ params }: PageProps) {
         {product.description && (
           <section id="description" className="scroll-mt-32">
             <h2 className="mb-5 border-t border-fg pt-3 text-2xl font-black">{strings.description}</h2>
-            <p className="max-w-4xl leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
+            <ProductDescription html={product.description} />
           </section>
         )}
       </div>
