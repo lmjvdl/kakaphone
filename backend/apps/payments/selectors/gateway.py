@@ -13,8 +13,8 @@ def test_mobile_list(value: str) -> set[str]:
 
 
 def usable_gateways() -> QuerySet[PaymentGateway]:
-    """Active gateways that can take a payment: DigiPay is left out until all its credentials are in the env."""
-    queryset = PaymentGateway.objects.filter(is_active=True)
+    """Active gateways that can take a payment: DigiPay needs its credentials in the env, SalamPay its key on the gateway."""
+    queryset = PaymentGateway.objects.filter(is_active=True).exclude(kind=GatewayKind.SALAMPAY, merchant_id="")
     credentials = (settings.DIGIPAY_USERNAME, settings.DIGIPAY_PASSWORD, settings.DIGIPAY_CLIENT_ID, settings.DIGIPAY_CLIENT_SECRET)
     return queryset if all(credentials) else queryset.exclude(kind=GatewayKind.DIGIPAY)
 
