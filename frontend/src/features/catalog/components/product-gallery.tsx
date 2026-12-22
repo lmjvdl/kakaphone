@@ -32,9 +32,9 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
         type="button"
         onClick={() => current && setOpen(true)}
         aria-label={`مشاهده‌ی تصویر ${title}`}
-        className="relative mx-auto aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-surface-sunken sm:aspect-square"
+        className="relative mx-auto aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-surface-sunken"
       >
-        <span className="absolute inset-6 sm:inset-10">
+        <span className="absolute inset-4 sm:inset-10">
           <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" fit="contain" priority />
         </span>
       </button>
