@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/ui/json-ld";
 import { getBanners, getCategoryTree } from "@/features/catalog/api";
-import { StreamedSections } from "@/features/home/components/streamed-sections";
+import { StreamedAmazing, StreamedSections } from "@/features/home/components/streamed-sections";
 import { CategoriesSection } from "@/features/home/components/categories-section";
 import { SupportSection } from "@/features/home/components/support-section";
 import { HeroSection } from "@/features/home/components/hero-section";
@@ -27,6 +27,7 @@ export default async function HomePage() {
       <JsonLd data={navigationJsonLd(categories)} />
       <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه موبایل و لوازم جانبی</h1>
       <HeroSection slides={banners.length > 0 ? banners : defaultHeroSlides} />
+      <StreamedAmazing />
       <CategoriesSection categories={categories} />
       <StreamedSections />
       <StoreSection />

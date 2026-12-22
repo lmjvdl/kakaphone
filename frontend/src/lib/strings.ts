@@ -110,7 +110,6 @@ export const strings = {
   vpnNoticeClose: "بستن پیام",
   products: "محصولات",
   menu: "منو",
-  visitedTrail: "مسیر شما",
   categoriesIntro: "از گوشی تا کوچک‌ترین لوازم جانبی؛ همه‌چیز در شش دسته‌ی مرتب، با زیردسته‌ها.",
   amazingCountLabel: "پیشنهاد فعال",
   amazingIntro: "پیشنهادهای محدود با زمان‌شمار. تخفیف تا پایان زمان باقی‌مانده معتبر است.",

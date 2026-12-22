@@ -44,6 +44,11 @@ async function Poll() {
   return survey ? <PollSection survey={survey} /> : null;
 }
 
+/** Amazing offers, right under the hero; streamed so they never hold the hero back. */
+export function StreamedAmazing() {
+  return <Streamed><Amazing /></Streamed>;
+}
+
 /**
  * Below-the-fold home sections. Each fetches its own data inside a Suspense boundary, so the hero and categories
  * are sent first and the rest stream in as they resolve (instead of every request blocking the whole page).
@@ -52,7 +57,6 @@ export function StreamedSections() {
   return (
     <>
       <Streamed><Brands /></Streamed>
-      <Streamed><Amazing /></Streamed>
       <Streamed><BestSellers /></Streamed>
       <Streamed><CategoryRows /></Streamed>
       <Streamed><Poll /></Streamed>

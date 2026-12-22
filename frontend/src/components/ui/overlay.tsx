@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
@@ -14,15 +15,21 @@ interface OverlayProps {
   className?: string;
 }
 
-/** Full-screen layer (menu, search). Closes on Escape, locks page scroll and only animates opacity/transform. */
+/** Full-screen layer (menu, search). Closes on Escape, on any link (the tab bar stays above it) and on page change; locks page scroll and only animates opacity/transform. */
 export function Overlay({ open, onClose, label, children, className }: OverlayProps) {
+  const pathname = usePathname();
+  useEffect(() => onClose(), [pathname, onClose]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const onClick = (event: MouseEvent) => event.target instanceof Element && event.target.closest("a") && onClose();
     document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
