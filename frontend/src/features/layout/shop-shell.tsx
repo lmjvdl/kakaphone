@@ -8,7 +8,6 @@ import { BottomNav } from "@/features/layout/bottom-nav";
 import { getPaymentGateways } from "@/features/checkout/api/gateways";
 import { Footer } from "@/features/layout/footer/footer";
 import { Header } from "@/features/layout/header";
-import { VisitedTrail } from "@/features/layout/visited-trail";
 
 /** Page chrome: header, content, footer and the mobile glass bar. */
 export async function ShopShell({ children }: { children: ReactNode }) {
@@ -16,8 +15,7 @@ export async function ShopShell({ children }: { children: ReactNode }) {
   return (
     <CartProvider authenticated={authenticated}>
       <Header categories={categories} />
-      <main className="animate-fade-up page-container min-w-0 py-1">
-        <VisitedTrail />
+      <main className="animate-fade-up page-container min-w-0 pt-4 pb-1 lg:pt-5">
         {children}
       </main>
       <Footer categories={categories} bestSellers={bestSellers} digipay={gateways.some((gateway) => gateway.kind === "digipay")} />

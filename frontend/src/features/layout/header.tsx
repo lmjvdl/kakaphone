@@ -15,19 +15,19 @@ import { strings } from "@/lib/strings";
 
 const ICON_LINK = "transition-smooth relative flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90";
 
-/** Floating glass bar: logo, category links with hover menus, compact search and actions (desktop); logo, search and menu (mobile). */
+/** Floating glass bar: logo, category links with hover menus, compact search and actions (desktop); centred logo between menu and search (mobile). */
 export function Header({ categories }: { categories: CategoryNode[] }) {
   const phone = publicEnv.NEXT_PUBLIC_CONTACT_PHONE;
   return (
     <header className="sticky top-0 z-30 pt-2 lg:pt-4">
       <div className="page-container">
-        <div className="glass flex h-14 items-center gap-2 rounded-full ps-2 pe-3 lg:h-16 lg:gap-6 lg:ps-6 lg:pe-4">
+        <div className="glass relative flex h-14 items-center gap-2 rounded-full ps-2 pe-3 lg:h-16 lg:gap-6 lg:ps-6 lg:pe-4">
           <div className="flex shrink-0 items-center gap-1">
             <BackButton />
             <div className="lg:hidden">
               <SiteMenu categories={categories} />
             </div>
-            <Link href="/" className="flex items-center gap-2.5 ps-1" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
+            <Link href="/" className="absolute inset-x-0 mx-auto flex w-fit items-center gap-2.5 lg:static lg:mx-0 lg:ps-1" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
               <Image src="/brand/logo-mark.png" alt="" width={44} height={44} priority className="dark:hidden" />
               <Image src="/brand/logo-mark-on-dark.png" alt="" width={44} height={44} priority className="hidden dark:block" />
               <span className="hidden text-xl font-black tracking-tight sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
