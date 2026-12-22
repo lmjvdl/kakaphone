@@ -1,0 +1,54 @@
+import Link from "next/link";
+
+import { EnamadSeal } from "@/features/layout/footer/enamad-seal";
+import type { EnamadBadge } from "@/features/layout/footer/footer-data";
+
+/** Official seal with a roomy card of its own, so the trust mark is easy to spot. */
+function EnamadCard({ badge }: { badge: EnamadBadge }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface p-4">
+      <EnamadSeal badge={badge} size="large" />
+      <span className="text-xs font-medium text-fg-muted">نماد اعتماد الکترونیکی</span>
+    </div>
+  );
+}
+
+/** Tells shoppers they can pay in installments or on credit through DigiPay. */
+function DigipayCard() {
+  return (
+    <Link href="/payment-methods" className="transition-smooth flex items-center gap-3 rounded-card border border-border bg-surface p-4 hover:border-primary">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/digipay.svg" alt="دیجی‌پی" width={78} height={20} className="h-10 w-auto shrink-0 rounded-xl bg-fg p-2" />
+      <span className="min-w-0">
+        <b className="block text-sm">پرداخت اعتباری و اقساطی</b>
+        <span className="mt-0.5 block text-xs leading-5 text-fg-muted">خرید با اعتبار و اقساط از طریق درگاه دیجی‌پی</span>
+      </span>
+    </Link>
+  );
+}
+
+interface FooterBadgesProps {
+  enamad: string | undefined;
+  badge: EnamadBadge | null;
+  /** Whether customers can actually pay with DigiPay right now. */
+  digipay: boolean;
+}
+
+/** Trust and payment marks row of the footer. */
+export function FooterBadges({ enamad, badge, digipay }: FooterBadgesProps) {
+  if (!enamad && !digipay) return null;
+  return (
+    <section aria-label="نمادهای اعتماد و پرداخت" className="flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
+      {digipay && <DigipayCard />}
+      {badge ? (
+        <EnamadCard badge={badge} />
+      ) : (
+        enamad && (
+          <a href={enamad} target="_blank" rel="noopener noreferrer" className="transition-smooth flex items-center justify-center rounded-card border border-border bg-surface p-4 text-sm font-medium hover:border-primary">
+            نماد اعتماد الکترونیکی
+          </a>
+        )
+      )}
+    </section>
+  );
+}

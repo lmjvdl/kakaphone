@@ -10,6 +10,9 @@ from apps.contact.models import ChannelType, ValueType
 HANDLE_RE = re.compile(r"^[A-Za-z0-9._\-]{2,64}$")
 PHONE_RE = re.compile(r"^\+?[0-9][0-9\s\-]{2,19}$")
 PERSIAN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+# Messengers that open a chat from a phone number; the others only let people search for the number inside the app.
+PHONE_CHAT_LINKS = {"telegram": "https://t.me/+{number}"}
+MOBILE_RE = re.compile(r"^(\+98|0098|0)9\d{9}$")
 MESSAGE = "مقدار واردشده برای این نوع راه ارتباطی معتبر نیست."
 SCHEMES = {"http", "https"}
 
@@ -53,6 +56,9 @@ def normalize_value(channel_type: ChannelType, value: str) -> str:
         if not _is_web_url(value):
             raise ValidationError(MESSAGE)
         return value
+    mobile = _digits(value)
+    if MOBILE_RE.match(mobile):
+        return mobile
     handle = value.lstrip("@")
     if not HANDLE_RE.match(handle):
         raise ValidationError(MESSAGE)
@@ -64,6 +70,8 @@ def build_href(channel_type: ChannelType, value: str) -> str:
     if channel_type.value_type in {ValueType.HANDLE, ValueType.URL} and _is_web_url(value):
         return value
     template = channel_type.link_template
+    if channel_type.value_type == ValueType.HANDLE and MOBILE_RE.match(value):
+        template = PHONE_CHAT_LINKS.get(channel_type.key, "")
     if not template:
         return ""
     return template.replace("{value}", value).replace("{digits}", _digits(value)).replace("{number}", _international(value))

@@ -103,3 +103,25 @@ def test_zibal_verify_accepts_matching_amount_and_order() -> None:
 ])
 def test_zibal_verify_rejects_mismatched_transactions(body: dict) -> None:
     assert not _zibal_verify(body)
+
+
+def _set_digipay_credentials(settings, value: str) -> None:
+    settings.DIGIPAY_USERNAME = settings.DIGIPAY_PASSWORD = settings.DIGIPAY_CLIENT_ID = settings.DIGIPAY_CLIENT_SECRET = value
+
+
+@pytest.mark.django_db
+def test_digipay_is_offered_only_with_complete_credentials(settings) -> None:
+    from rest_framework.test import APIClient
+
+    _set_digipay_credentials(settings, "x")
+    settings.DIGIPAY_PASSWORD = ""
+    digipay = PaymentGateway.objects.get(kind=GatewayKind.DIGIPAY)  # seeded by the migration
+    zibal = PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="SECRET", is_default=True)
+    api = APIClient()
+    assert [item["kind"] for item in api.get("/api/payments/gateways/").json()["data"]] == ["zibal"]
+    assert active_gateway(gateway_id=digipay.pk) == zibal
+    settings.DIGIPAY_PASSWORD = "x"
+    response = api.get("/api/payments/gateways/")
+    assert [item["kind"] for item in response.json()["data"]] == ["zibal", "digipay"]
+    assert "SECRET" not in response.content.decode()
+    assert active_gateway(gateway_id=digipay.pk) == digipay
