@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Menu } from "lucide-react";
+import { ChevronLeft, Headset, LayoutGrid, Menu, Newspaper, Zap } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
@@ -10,13 +10,13 @@ import type { CategoryNode } from "@/features/catalog/schemas";
 import { strings } from "@/lib/strings";
 
 const secondary = [
-  { href: "/products", label: strings.allProducts },
-  { href: "/amazing", label: strings.amazing },
-  { href: "/articles", label: strings.articles },
-  { href: "/tickets", label: strings.support },
+  { href: "/products", label: strings.allProducts, icon: LayoutGrid },
+  { href: "/amazing", label: strings.amazing, icon: Zap },
+  { href: "/articles", label: strings.articles, icon: Newspaper },
+  { href: "/tickets", label: strings.support, icon: Headset },
 ] as const;
 
-/** Menu button that opens a full-screen sheet: quick-link chips, then one frosted row per category. */
+/** Menu button that opens a full-screen sheet: quick-link tiles with icons, then one frosted row per category. */
 export function SiteMenu({ categories }: { categories: CategoryNode[] }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -35,8 +35,11 @@ export function SiteMenu({ categories }: { categories: CategoryNode[] }) {
         <div className="mx-auto flex max-w-2xl flex-col gap-6">
           <nav aria-label={strings.quickLinks} className="grid grid-cols-2 gap-2">
             {secondary.map((link) => (
-              <Link key={link.href} href={link.href} onClick={close} className="transition-smooth glass rounded-2xl px-4 py-3 text-sm font-bold hover:border-accent active:scale-[0.98]">
-                {link.label}
+              <Link key={link.href} href={link.href} onClick={close} className="transition-smooth glass flex min-h-16 items-center gap-3 rounded-2xl p-2 pe-3 text-sm font-bold hover:border-accent active:scale-[0.98]">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-fg">
+                  <link.icon aria-hidden className="size-5" />
+                </span>
+                <span className="min-w-0 leading-5">{link.label}</span>
               </Link>
             ))}
           </nav>

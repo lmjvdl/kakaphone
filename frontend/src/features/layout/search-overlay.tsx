@@ -37,7 +37,7 @@ export function SearchOverlay({ categories }: { categories: CategoryNode[] }) {
             aria-label={strings.search}
             className="min-w-0 flex-1 bg-transparent text-2xl font-bold outline-none placeholder:text-fg-muted/60 sm:text-4xl"
           />
-          <button type="submit" className="transition-smooth h-11 shrink-0 bg-primary px-6 text-sm font-black text-primary-fg hover:bg-accent hover:text-accent-fg">
+          <button type="submit" className="transition-smooth h-11 shrink-0 rounded-xl bg-primary px-6 text-sm font-black text-primary-fg hover:bg-accent hover:text-accent-fg">
             {strings.searchSubmit}
           </button>
         </form>
