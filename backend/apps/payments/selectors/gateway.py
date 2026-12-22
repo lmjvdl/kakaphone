@@ -1,6 +1,7 @@
 import re
 
 from django.conf import settings
+from django.db.models import QuerySet
 
 from apps.accounts.models import User
 from apps.payments.models import GatewayKind, PaymentGateway
@@ -11,9 +12,16 @@ def test_mobile_list(value: str) -> set[str]:
     return {item for item in re.split(r"[\s,;]+", value) if item}
 
 
+def usable_gateways() -> QuerySet[PaymentGateway]:
+    """Active gateways that can take a payment: DigiPay is left out until all its credentials are in the env."""
+    queryset = PaymentGateway.objects.filter(is_active=True)
+    credentials = (settings.DIGIPAY_USERNAME, settings.DIGIPAY_PASSWORD, settings.DIGIPAY_CLIENT_ID, settings.DIGIPAY_CLIENT_SECRET)
+    return queryset if all(credentials) else queryset.exclude(kind=GatewayKind.DIGIPAY)
+
+
 def selectable_gateways() -> list[PaymentGateway]:
     """Real gateways a customer can pick at checkout, the default one first."""
-    return list(PaymentGateway.objects.filter(is_active=True).exclude(kind=GatewayKind.FAKE).order_by("-is_default", "pk"))
+    return list(usable_gateways().exclude(kind=GatewayKind.FAKE).order_by("-is_default", "pk"))
 
 
 def active_gateway(user: User | None = None, gateway_id: int | None = None) -> PaymentGateway | None:
@@ -24,7 +32,7 @@ def active_gateway(user: User | None = None, gateway_id: int | None = None) -> P
     The fake gateway is only used when explicitly allowed (development), or in production for the
     mobiles listed on its `test_mobiles`, so real customers can never settle an order without paying.
     """
-    queryset = PaymentGateway.objects.filter(is_active=True)
+    queryset = usable_gateways()
     if gateway_id is not None:
         chosen = queryset.exclude(kind=GatewayKind.FAKE).filter(pk=gateway_id).first()
         if chosen is not None:

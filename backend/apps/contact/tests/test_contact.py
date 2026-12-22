@@ -1,4 +1,7 @@
+from importlib import import_module
+
 import pytest
+from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
@@ -8,6 +11,12 @@ from apps.contact.models import ChannelGroup, ChannelType, ContactChannel
 from apps.contact.services.links import build_href, normalize_value
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+
+
+@pytest.fixture(autouse=True)
+def _no_seeded_channels(db) -> None:
+    """Each test builds its own channels, so the store channels seeded by the migration are removed."""
+    ContactChannel.objects.all().delete()
 
 
 @pytest.fixture
@@ -33,6 +42,9 @@ def kind(key: str) -> ChannelType:
     ("phone", "021-12345678", "tel:02112345678"),
     ("sms", "09121234567", "sms:09121234567"),
     ("email", "info@example.com", "mailto:info@example.com"),
+    ("telegram", "09121234567", "https://t.me/+989121234567"),
+    ("eitaa", "0912 123 4567", ""),
+    ("rubika", "+989121234567", ""),
     ("wechat", "kakaphone", ""),
     ("instagram", "https://instagram.com/kakaphone", "https://instagram.com/kakaphone"),
 ])
@@ -59,6 +71,18 @@ def test_defaults_cover_iranian_messengers_and_all_have_logos() -> None:
     iranian = ChannelGroup.objects.get(title="پیام‌رسان‌های ایرانی")
     assert set(iranian.types.values_list("key", flat=True)) == {"eitaa", "rubika", "bale", "soroush", "igap", "gap", "aparat"}
     assert all(t.logo and t.logo.name for t in ChannelType.objects.all())
+
+
+@pytest.mark.django_db
+def test_migration_seeds_the_store_channels_and_address() -> None:
+    migration = import_module("apps.contact.migrations.0006_seed_store_channels")
+    migration.seed(apps, None)
+    migration.seed(apps, None)  # running again must not duplicate anything
+    data = APIClient().get("/api/content/contact/").json()["data"]
+    links = {channel["name"]: channel["href"] for channel in data["channels"]}
+    assert len(data["channels"]) == len(migration.CHANNELS) and data["address"] == migration.ADDRESS
+    assert links["تلفن ثابت"] == "tel:03834239728" and links["ایمیل"] == "mailto:info@kakaphone.com"
+    assert links["واتس‌اپ"] == "https://wa.me/989043148028" and links["ایتا"] == ""
 
 
 @pytest.mark.django_db

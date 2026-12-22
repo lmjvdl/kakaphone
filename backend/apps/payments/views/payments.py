@@ -1,6 +1,6 @@
 from django.http import HttpResponseRedirect
 from rest_framework import viewsets
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
 from apps.common.responses import success_response
@@ -38,9 +38,9 @@ class PaymentCallbackView(APIView):
 
 
 class SelectableGatewaysView(APIView):
-    """Gateways the customer can choose at checkout (default first); never exposes credentials."""
+    """Gateways the customer can choose at checkout (default first); public because the footer lists them too, never exposes credentials."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def get(self, request) -> Response:
         return success_response(SelectableGatewaySerializer(selectable_gateways(), many=True).data)

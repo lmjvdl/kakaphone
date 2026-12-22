@@ -6,7 +6,7 @@ import { strings } from "@/lib/strings";
 
 /** Physical store banner: a dark rounded panel with a warm glow, the address in a frosted chip and one call pill per number. */
 export function StoreSection() {
-  const phones = [publicEnv.NEXT_PUBLIC_CONTACT_PHONE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY].filter((value): value is string => Boolean(value));
+  const phones = [publicEnv.NEXT_PUBLIC_CONTACT_PHONE, publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY].filter((value): value is string => Boolean(value));
   const address = publicEnv.NEXT_PUBLIC_CONTACT_ADDRESS;
   if (phones.length === 0 && !address) return null;
   return (
