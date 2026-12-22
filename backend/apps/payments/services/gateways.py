@@ -5,6 +5,7 @@ from apps.common.money import toman_to_rial
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
 from apps.payments.services.digipay import DigipayGateway
 from apps.payments.services.sadad import SadadGateway
+from apps.payments.services.salampay import SalampayGateway
 from apps.payments.services.types import Gateway, GatewayError, StartResult, VerifyResult
 
 
@@ -102,7 +103,7 @@ class FakeGateway:
 
 _GATEWAYS = {
     GatewayKind.ZARINPAL: ZarinpalGateway, GatewayKind.ZIBAL: ZibalGateway,
-    GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.SADAD: SadadGateway, GatewayKind.FAKE: FakeGateway,
+    GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.SADAD: SadadGateway, GatewayKind.SALAMPAY: SalampayGateway, GatewayKind.FAKE: FakeGateway,
 }
 
 

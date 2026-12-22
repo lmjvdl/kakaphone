@@ -15,12 +15,12 @@ const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeri
 interface FooterProps {
   categories: CategoryNode[];
   bestSellers: ProductListItem[];
-  /** Whether DigiPay is one of the gateways customers can pick. */
-  digipay: boolean;
+  /** Kinds of the gateways customers can pick. */
+  gatewayKinds: string[];
 }
 
 /** Site footer: value props, brand/contact, category/best-seller/service links, legal bar. */
-export function Footer({ categories, bestSellers, digipay }: FooterProps) {
+export function Footer({ categories, bestSellers, gatewayKinds }: FooterProps) {
   const columns = buildFooterColumns(categories, bestSellers);
   const enamad = publicEnv.NEXT_PUBLIC_ENAMAD_URL;
   const badge = parseEnamadUrl(enamad);
@@ -34,7 +34,7 @@ export function Footer({ categories, bestSellers, digipay }: FooterProps) {
             {columns.map((column) => <FooterColumn key={column.id} column={column} />)}
           </nav>
         </div>
-        <FooterBadges enamad={enamad} badge={badge} digipay={digipay} />
+        <FooterBadges enamad={enamad} badge={badge} gatewayKinds={gatewayKinds} />
         <nav aria-label="قوانین و مقررات" className="border-t border-border pt-6">
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-fg-muted lg:justify-start">
             {legalLinks.map((link) => (
