@@ -24,7 +24,7 @@ def cart_pairs(user: User) -> list[CartLine]:
 
 def held_units(user: User) -> dict[tuple[int, int | None], int]:
     """Units the user's own unpaid orders hold in stock, by (product_id, variant_id); they still count as available to that user."""
-    rows = OrderItem.objects.filter(order__user=user, order__status=OrderStatus.PENDING_PAYMENT, product__isnull=False).values_list("product_id", "variant_id", "quantity")
+    rows = OrderItem.objects.filter(order__user=user, order__status=OrderStatus.PENDING_PAYMENT, order__reserved_until__isnull=True, product__isnull=False).values_list("product_id", "variant_id", "quantity")
     held: dict[tuple[int, int | None], int] = {}
     for product_id, variant_id, quantity in rows:
         held[(product_id, variant_id)] = held.get((product_id, variant_id), 0) + quantity

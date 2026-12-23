@@ -29,6 +29,7 @@ EVENT_DEFS: dict[str, dict[str, str]] = {
     "new_feedback": {"title": "انتقاد یا پیشنهاد جدید", "url": "/admin/feedback", "sound": "feedback", "category": "community", "severity": "info"},
     "pending_returns": {"title": "درخواست مرجوعی", "url": "/admin/returns?status=requested", "sound": "ticket", "category": "orders", "severity": "warning"},
     "cancellations_to_refund": {"title": "لغو سفارش و بازپرداخت", "url": "/admin/orders?refund=pending", "sound": "ticket", "category": "orders", "severity": "warning"},
+    "pending_withdrawals": {"title": "درخواست برداشت از کیف پول", "url": "/admin/wallet/withdrawals?status=pending", "sound": "ticket", "category": "orders", "severity": "warning"},
     "service_error": {"title": "خطای سرویس خارجی", "url": "/admin/errors", "sound": "stock", "category": "system", "severity": "danger"},
     "admin_login_locked": {"title": "تلاش مشکوک برای ورود", "url": "/admin", "sound": "stock", "category": "system", "severity": "danger"},
 }

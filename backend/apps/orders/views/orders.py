@@ -17,10 +17,12 @@ from apps.orders.serializers.order import (
 )
 from apps.orders.services.cancellation import RefundAccount, cancel_paid_by_customer, cancel_unpaid_by_customer, register_refund, save_refund_account
 from apps.orders.services.checkout import CheckoutQuote, create_order, quote_checkout
+from apps.orders.services.progress import continue_payment
 from apps.orders.services.status import change_status
 from apps.payments.selectors.gateway import active_gateway, checkout_gateways
 from apps.payments.serializers.gateway import SelectableGatewaySerializer
 from apps.payments.services.payment import start_payment
+from apps.payments.services.steps import payment_steps
 from apps.shipping.messages import SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
@@ -40,7 +42,7 @@ class CheckoutQuoteView(APIView):
         data = serializer.validated_data
         quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), active_gateway(request.user, data.get("gateway_id")))
         return success_response({
-            "gateway_fee": quote.gateway_fee, "discount_code": quote.discount_code, "discount_amount": quote.discount_amount,
+            "gateway_fee": quote.gateway_fee, "wallet_balance": quote.wallet_balance, "discount_code": quote.discount_code, "discount_amount": quote.discount_amount,
             "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
             "shipping_cost": quote.shipping.amount if quote.shipping else None,
             "shipping_provider": quote.shipping.provider if quote.shipping else None,
@@ -62,7 +64,7 @@ class CheckoutQuoteView(APIView):
     def _gateways(user: User, quote: CheckoutQuote) -> list[dict[str, object]]:
         """Every payment method with its commission and final amount for this order (default first)."""
         priced = ((gateway, quote.with_gateway(gateway)) for gateway in checkout_gateways(user))
-        return [{**SelectableGatewaySerializer(gateway).data, "fee": option.gateway_fee, "total": option.total} for gateway, option in priced]
+        return [{**SelectableGatewaySerializer(gateway).data, "fee": option.gateway_fee, "total": option.total, "steps": payment_steps(option.payable, gateway.max_amount)} for gateway, option in priced]
 
 
 class CheckoutView(APIView):
@@ -100,13 +102,18 @@ class MyOrderViewSet(viewsets.ReadOnlyModelViewSet):
     def cancel(self, request: Request, number: str = "") -> Response:
         """Call the order off before it is shipped; a paid one needs the refund account."""
         if self.get_object().status == OrderStatus.PENDING_PAYMENT:
-            cancel_unpaid_by_customer(request.user, number)
-            return self._detail(number, order_messages.CANCELLED_UNPAID)
+            order = cancel_unpaid_by_customer(request.user, number)
+            return self._detail(number, order_messages.CANCELLED_MONEY_IN_WALLET if order.reserved_until else order_messages.CANCELLED_UNPAID)
         serializer = CancelPaidOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         cancel_paid_by_customer(request.user, number, RefundAccount(data["refund_iban"], data["refund_holder"]), data["reason"])
         return self._detail(number, order_messages.CANCELLED_REFUND_PENDING)
+
+    @action(detail=True, methods=["post"])
+    def pay(self, request: Request, number: str = "") -> Response:
+        """Pay the next step of an order whose amount is larger than one payment can carry."""
+        return success_response({"order_number": number, "payment_url": continue_payment(request.user, number)}, "در حال انتقال به درگاه پرداخت...")
 
     @action(detail=True, methods=["patch"], url_path="refund-account")
     def refund_account(self, request: Request, number: str = "") -> Response:

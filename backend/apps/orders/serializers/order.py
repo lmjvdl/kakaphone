@@ -1,8 +1,11 @@
+from dataclasses import asdict
+
 from rest_framework import serializers
 
 from apps.common import messages
 from apps.common.iban import RefundAccountSerializer
 from apps.orders.models import Order, OrderCancellation, OrderItem, OrderStatus, OrderStatusEvent
+from apps.orders.services.progress import payment_progress
 from apps.orders.services.status import CANCELLABLE_STATUSES
 from apps.returns.models import ReturnPolicy
 from apps.shipping.services.pickup import pickup_info
@@ -68,6 +71,7 @@ class OrderSerializer(serializers.ModelSerializer):
     pickup = serializers.SerializerMethodField()
     shipping_note = serializers.SerializerMethodField()
     can_cancel = serializers.SerializerMethodField()
+    payment_progress = serializers.SerializerMethodField()
     cancellation = OrderCancellationSerializer(read_only=True, default=None)
 
     class Meta:
@@ -76,8 +80,13 @@ class OrderSerializer(serializers.ModelSerializer):
             "shipping_is_pickup", "pickup",
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
             "city", "postal_code", "address_line", "items_total", "insurance_total", "discount_code", "discount_amount", "shipping_cost",
-            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns", "can_cancel", "cancellation",
+            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns", "can_cancel", "cancellation", "payment_progress",
         )
+
+    def get_payment_progress(self, obj: Order) -> dict[str, object] | None:
+        """Paid and missing amounts of an order that is paid in several steps."""
+        progress = payment_progress(obj)
+        return asdict(progress) if progress else None
 
     def get_can_cancel(self, obj: Order) -> bool:
         """Whether the customer may call the order off: any time before it is handed to the carrier."""

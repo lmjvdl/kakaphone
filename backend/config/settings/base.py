@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "apps.comments",
     "apps.surveys",
     "apps.feedback",
+    "apps.wallet",
     "apps.returns",
     "apps.reports",
     "apps.marketplace",
@@ -211,6 +212,8 @@ BEST_SELLERS_LIMIT = env.int("BEST_SELLERS_LIMIT", default=12)
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 BACKEND_PUBLIC_URL = env("BACKEND_PUBLIC_URL", default="http://localhost:8000")
 ORDER_PENDING_EXPIRE_MINUTES = env.int("ORDER_PENDING_EXPIRE_MINUTES", default=10)
+# How long the goods of an order stay reserved after its first partial payment (large orders are paid in several steps).
+ORDER_PARTIAL_EXPIRE_HOURS = env.int("ORDER_PARTIAL_EXPIRE_HOURS", default=24)
 PAYMENTS_ALLOW_FAKE = env.bool("PAYMENTS_ALLOW_FAKE", default=False)
 EXTERNAL_HTTP_TIMEOUT = env.float("EXTERNAL_HTTP_TIMEOUT", default=10.0)
 SALAMPAY_API_URL = env("SALAMPAY_API_URL", default="https://salam-pay-api.basalam.com")

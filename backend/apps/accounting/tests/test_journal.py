@@ -137,7 +137,7 @@ def test_trial_balance_up_to_date(year, cash, sales):
     assert sum(r.debit for r in rows) == 1000
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 @pytest.mark.skipif(connection.vendor == "sqlite", reason="needs row locks of a real database")
 def test_concurrent_posting_keeps_numbers_unique(year, cash, sales):
     def worker():

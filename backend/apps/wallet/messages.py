@@ -1,0 +1,11 @@
+"""Persian user-facing messages of the wallet module."""
+
+INSUFFICIENT = "موجودی کیف پول کافی نیست."
+AMOUNT_INVALID = "مبلغ باید بیشتر از صفر باشد."
+WITHDRAWAL_CREATED = "درخواست برداشت ثبت شد. پس از واریز به حساب شما، نتیجه را همین‌جا می‌بینید."
+WITHDRAWAL_ORDER_OPEN = "سفارشی دارید که پرداخت آن کامل نشده و موجودی کیف پول برای آن نگه داشته شده است. ابتدا آن سفارش را تکمیل یا لغو کنید."
+WITHDRAWAL_DONE = "به این درخواست قبلاً رسیدگی شده است."
+WITHDRAWAL_PAID = "واریز ثبت شد."
+WITHDRAWAL_REJECTED = "درخواست رد شد و مبلغ به کیف پول مشتری برگشت."
+REFERENCE_REQUIRED = "کد پیگیری واریز را وارد کنید."
+REASON_REQUIRED = "دلیل رد درخواست را برای مشتری بنویسید."

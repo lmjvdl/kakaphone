@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.db.models.functions import Greatest
 from django.utils import timezone
 
@@ -19,6 +19,7 @@ from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderCancellation, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_admin_template, send_template
+from apps.wallet.services.ledger import return_order_money
 
 PICKUP_TRANSITIONS: dict[str, set[str]] = {
     OrderStatus.PAID: {OrderStatus.DELIVERED, OrderStatus.CANCELLED},
@@ -67,6 +68,7 @@ def _undo_paid_order(order: Order) -> None:
     _release_reservations(order)
     _reduce_sold_counts(order)
     post_order_cancelled(order.pk)
+    return_order_money(order)
     OrderCancellation.objects.create(order=order, refund_amount=order.total)
 
 
@@ -88,11 +90,24 @@ def mark_order_paid(order_id: int) -> Order:
         if item.product_id:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
             sms_admins_after_sale(item.product_id, item.quantity)
-    clear_cart(order.user)
+    if order.reserved_until is None:  # the first partial payment already emptied the cart; what is in it now is new
+        clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
     send_admin_template("order_paid_admin", order_number=order.number, total=order.total)
     schedule_parcel_registration(order)
     publish_event("orders_to_process", f"سفارش {order.number} پرداخت شد و در انتظار پردازش است.")
+    return order
+
+
+@transaction.atomic
+def hold_partly_paid_order(order: Order, paid_now: int, balance: int) -> Order:
+    """Keep the goods of an order whose first or next part was paid, and tell the customer how much is left."""
+    if order.reserved_until is None:
+        clear_cart(order.user)
+    order.reserved_until = timezone.now() + timedelta(hours=settings.ORDER_PARTIAL_EXPIRE_HOURS)
+    order.save(update_fields=["reserved_until", "updated_at"])
+    link = f"{settings.FRONTEND_URL.rstrip('/')}/orders/{order.number}"
+    send_template("order_partly_paid", order.receiver_mobile, order_number=order.number, amount=paid_now, remaining=order.total - balance, link=link)
     return order
 
 
@@ -160,14 +175,20 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
 
 def expire_pending_orders() -> int:
     """Cancel pending orders past the expiry window. Returns how many were cancelled."""
-    cutoff = timezone.now() - timedelta(minutes=settings.ORDER_PENDING_EXPIRE_MINUTES)
-    ids = list(Order.objects.filter(status=OrderStatus.PENDING_PAYMENT, created_at__lt=cutoff).values_list("pk", flat=True))
-    for order_id in ids:
-        cancel_pending_order(order_id)
-    return len(ids)
+    now = timezone.now()
+    overdue = Q(reserved_until__isnull=True, created_at__lt=now - timedelta(minutes=settings.ORDER_PENDING_EXPIRE_MINUTES)) | Q(reserved_until__lt=now)
+    orders = list(Order.objects.filter(overdue, status=OrderStatus.PENDING_PAYMENT))
+    for order in orders:
+        cancelled = cancel_pending_order(order.pk)
+        if order.reserved_until and cancelled.status == OrderStatus.CANCELLED:
+            send_template("order_partly_paid_expired", order.receiver_mobile, order_number=order.number)
+    return len(orders)
 
 
 def cancel_abandoned_orders(user) -> None:
-    """A customer starting a new checkout supersedes their earlier unpaid orders (e.g. they left the gateway), freeing the reserved stock."""
-    for order_id in list(Order.objects.filter(user=user, status=OrderStatus.PENDING_PAYMENT).values_list("pk", flat=True)):
+    """A customer starting a new checkout supersedes their earlier unpaid orders (e.g. they left the gateway), freeing the reserved stock.
+
+    An order that was paid in part is never dropped this way.
+    """
+    for order_id in list(Order.objects.filter(user=user, status=OrderStatus.PENDING_PAYMENT, reserved_until__isnull=True).values_list("pk", flat=True)):
         cancel_pending_order(order_id)

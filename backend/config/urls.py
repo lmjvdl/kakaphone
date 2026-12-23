@@ -34,6 +34,7 @@ from apps.shipping.urls import admin_urlpatterns as shipping_admin_urls
 from apps.sms.urls import admin_urlpatterns as sms_admin_urls
 from apps.surveys.urls import admin_urlpatterns as surveys_admin_urls
 from apps.tickets.urls import admin_urlpatterns as tickets_admin_urls
+from apps.wallet.urls import admin_urlpatterns as wallet_admin_urls
 
 urlpatterns = [
     path("api/", include("apps.common.urls")),
@@ -45,6 +46,7 @@ urlpatterns = [
     path("api/shop/", include("apps.orders.urls")),
     path("api/payments/", include("apps.payments.urls")),
     path("api/returns/", include("apps.returns.urls")),
+    path("api/wallet/", include("apps.wallet.urls")),
     path("api/shipping/", include("apps.shipping.urls")),
     path("api/marketplace/", include("apps.marketplace.urls")),
     path("api/support/", include("apps.tickets.urls")),
@@ -68,6 +70,7 @@ urlpatterns = [
     path("api/admin/orders/", include(orders_admin_urls)),
     path("api/admin/payments/", include(payments_admin_urls)),
     path("api/admin/returns/", include(returns_admin_urls)),
+    path("api/admin/wallet/", include(wallet_admin_urls)),
     path("api/admin/shipping/", include(shipping_admin_urls)),
     path("api/admin/errors/", include(errorlog_admin_urls)),
     path("api/admin/audit/", include(auditlog_admin_urls)),

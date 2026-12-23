@@ -20,6 +20,7 @@ from apps.feedback.models import Feedback, FeedbackStatus
 from apps.qa.models import Question
 from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatus
 from apps.reviews.models import Review
+from apps.wallet.models import WalletWithdrawal, WithdrawalStatus
 from apps.tickets.models import Ticket, TicketStatus
 
 
@@ -151,6 +152,7 @@ def live_counters() -> dict[str, int]:
         "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True).count(),
         "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
         "cancellations_to_refund": OrderCancellation.objects.filter(refund_status=CancellationRefundStatus.PENDING).count(),
+        "pending_withdrawals": WalletWithdrawal.objects.filter(status=WithdrawalStatus.PENDING).count(),
         "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
     }
 

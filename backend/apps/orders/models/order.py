@@ -55,6 +55,7 @@ class Order(TimeStampedModel):
 
     tracking_code = models.CharField(max_length=60, blank=True)
     torob_clid = models.CharField(max_length=TOROB_CLID_MAX_LENGTH, blank=True, db_index=True, validators=[torob_clid_validator], help_text="Torob click id captured when the buyer arrived from Torob.")
+    reserved_until = models.DateTimeField(null=True, blank=True, db_index=True, help_text="Set by the first partial payment: the goods are held until then while the rest is paid.")
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

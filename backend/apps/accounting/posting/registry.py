@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from apps.accounting.models import JournalEntry, PostingFailure
-from apps.accounting.posting import purchasing, returns, sales, stock
+from apps.accounting.posting import purchasing, returns, sales, stock, wallet
 
 Rule = Callable[[int], JournalEntry | None]
 
@@ -13,6 +13,7 @@ RULES: dict[tuple[str, str], Rule] = {
     ("order_item", "serials"): sales.post_serial_cost_adjustment,
     ("receipt", "confirmed"): purchasing.post_receipt_confirmed,
     ("return", "refunded"): returns.post_return_refunded,
+    ("wallet_transaction", "posted"): wallet.post_wallet_transaction,
     ("stock_movement", "posted"): stock.post_stock_movement,
 }
 

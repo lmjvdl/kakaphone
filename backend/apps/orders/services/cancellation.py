@@ -9,7 +9,7 @@ from apps.common.realtime import publish_event
 from apps.orders import messages
 from apps.orders.models import CancellationRefundStatus, Order, OrderCancellation, OrderStatus
 from apps.orders.services.status import CANCELLABLE_STATUSES, cancel_pending_order, change_status
-from apps.payments.services.refund import refund_order_payment, refundable_payment
+from apps.payments.services.refund import refund_reference
 from apps.sms.services.send import send_template
 
 
@@ -67,12 +67,8 @@ def register_refund(order: Order, reference: str) -> OrderCancellation:
     cancellation = OrderCancellation.objects.select_for_update().select_related("order__user").filter(order=order, refund_status=CancellationRefundStatus.PENDING).first()
     if cancellation is None:
         raise DomainError(messages.REFUND_NOT_PENDING)
-    if not reference.strip() and refundable_payment(cancellation.order) is None:
-        raise DomainError(messages.REFUND_REFERENCE_REQUIRED)
-    gateway_refund = refund_order_payment(cancellation.order, cancellation.refund_amount)
-    if gateway_refund is not None:
-        reference = gateway_refund.tracking_code or gateway_refund.provider_id
-    cancellation.refund_status, cancellation.refund_reference, cancellation.refunded_at = CancellationRefundStatus.REFUNDED, reference.strip(), timezone.now()
+    reference = refund_reference(cancellation.order, cancellation.refund_amount, reference, messages.REFUND_REFERENCE_REQUIRED)
+    cancellation.refund_status, cancellation.refund_reference, cancellation.refunded_at = CancellationRefundStatus.REFUNDED, reference, timezone.now()
     cancellation.save(update_fields=["refund_status", "refund_reference", "refunded_at", "updated_at"])
     mobile = cancellation.order.user.mobile or cancellation.order.receiver_mobile
     send_template("order_refunded", mobile, order_number=cancellation.order.number, amount=cancellation.refund_amount)
