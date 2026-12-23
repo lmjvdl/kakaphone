@@ -34,8 +34,8 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
         aria-label={`مشاهده‌ی تصویر ${title}`}
         className="relative mx-auto aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-surface-sunken"
       >
-        <span className="absolute inset-4 sm:inset-10">
-          <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" fit="contain" priority />
+        <span className="absolute inset-3 sm:inset-5">
+          <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 500px, 100vw" fit="contain" priority />
         </span>
       </button>
       {slides.length > 1 && (

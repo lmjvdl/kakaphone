@@ -11,17 +11,17 @@ export function StoreSection() {
   if (phones.length === 0 && !address) return null;
   return (
     <section className="defer-render">
-      <div className="dark relative isolate overflow-hidden rounded-[2rem] bg-surface p-7 text-fg sm:p-12">
+      <div className="dark relative isolate overflow-hidden rounded-3xl bg-surface p-6 text-fg sm:p-8">
         <span aria-hidden className="absolute -start-24 -top-24 -z-10 size-96 rounded-full bg-accent/25 blur-3xl" />
         <Store aria-hidden strokeWidth={0.8} className="absolute -end-10 -bottom-12 -z-10 size-72 -rotate-6 text-fg/5" />
-        <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <div className="flex flex-col items-start gap-5">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+          <div className="flex flex-col items-start gap-3.5">
             <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold">
               <span aria-hidden className="size-2 rounded-full bg-accent" />
               {strings.storeVisitBadge}
             </span>
-            <h2 className="text-3xl leading-snug font-black tracking-tight sm:text-5xl sm:leading-tight text-balance">{strings.storeVisitTitle}</h2>
-            <p className="max-w-md leading-8 text-fg-muted">{strings.storeVisitText}</p>
+            <h2 className="text-2xl leading-snug font-black tracking-tight sm:text-3xl text-balance">{strings.storeVisitTitle}</h2>
+            <p className="max-w-md text-sm leading-7 text-fg-muted">{strings.storeVisitText}</p>
             {address && (
               <p className="glass flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg">
@@ -39,11 +39,11 @@ export function StoreSection() {
                   key={phone}
                   phone={phone}
                   icon={
-                    <span className="flex size-11 items-center justify-center rounded-full bg-accent text-accent-fg">
-                      <Phone aria-hidden className="size-5" />
+                    <span className="flex size-9 items-center justify-center rounded-full bg-accent text-accent-fg">
+                      <Phone aria-hidden className="size-4" />
                     </span>
                   }
-                  className="transition-smooth glass flex h-16 w-full items-center justify-between gap-4 rounded-full ps-3 pe-7 text-2xl font-bold tracking-wide hover:border-accent hover:shadow-card sm:text-3xl"
+                  className="transition-smooth glass flex h-12 w-full items-center justify-between gap-4 rounded-full ps-1.5 pe-5 text-lg font-bold tracking-wide hover:border-accent hover:shadow-card sm:text-xl"
                 />
               ))}
             </div>

@@ -27,7 +27,7 @@ export function Price({ price, finalPrice, discountPercent, size = "sm", from = 
           <span className="text-xs text-fg-muted line-through">{formatNumber(price)}</span>
         </div>
       )}
-      <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-3xl font-extrabold" : "text-[1.05rem] font-extrabold")}>
+      <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-2xl font-extrabold" : "text-base font-extrabold")}>
         {from && <span className="text-xs font-normal text-fg-muted">از</span>}
         <span>{formatNumber(finalPrice)}</span>
         <span className="text-xs font-normal text-fg-muted">تومان</span>

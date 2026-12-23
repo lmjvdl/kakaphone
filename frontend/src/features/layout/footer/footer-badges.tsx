@@ -7,7 +7,7 @@ import type { EnamadBadge } from "@/features/layout/footer/footer-data";
 /** Official seal with a roomy card of its own, so the trust mark is easy to spot. */
 function EnamadCard({ badge }: { badge: EnamadBadge }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface p-4">
+    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface p-3">
       <EnamadSeal badge={badge} size="large" />
       <span className="text-xs font-medium text-fg-muted">نماد اعتماد الکترونیکی</span>
     </div>
@@ -33,7 +33,7 @@ const INSTALLMENT_GATEWAYS: InstallmentGateway[] = [
 /** Tells shoppers they can pay in installments or on credit through a gateway. */
 function InstallmentCard({ gateway }: { gateway: InstallmentGateway }) {
   return (
-    <Link href="/payment-methods" className="transition-smooth flex items-center gap-3 rounded-card border border-border bg-surface p-4 hover:border-primary">
+    <Link href="/payment-methods" className="transition-smooth flex items-center gap-3 rounded-card border border-border bg-surface p-3 hover:border-primary">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={gateway.logo} alt={gateway.name} width={gateway.width} height={gateway.height} className={cn("shrink-0", gateway.logoClass)} />
       <span className="min-w-0">
@@ -62,7 +62,7 @@ export function FooterBadges({ enamad, badge, gatewayKinds }: FooterBadgesProps)
         <EnamadCard badge={badge} />
       ) : (
         enamad && (
-          <a href={enamad} target="_blank" rel="noopener noreferrer" className="transition-smooth flex items-center justify-center rounded-card border border-border bg-surface p-4 text-sm font-medium hover:border-primary">
+          <a href={enamad} target="_blank" rel="noopener noreferrer" className="transition-smooth flex items-center justify-center rounded-card border border-border bg-surface p-3 text-sm font-medium hover:border-primary">
             نماد اعتماد الکترونیکی
           </a>
         )

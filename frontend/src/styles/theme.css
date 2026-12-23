@@ -18,7 +18,7 @@
   --surface-sunken: oklch(0.928 0.007 var(--neutral-hue));
   --border: oklch(0.86 0.008 var(--neutral-hue));
   --fg: oklch(0.2 0.008 var(--ink-hue));
-  --fg-muted: oklch(0.47 0.01 var(--ink-hue));
+  --fg-muted: oklch(0.37 0.012 var(--ink-hue));
   --primary: oklch(0.2 0.008 var(--ink-hue));
   --primary-fg: oklch(0.975 0.004 var(--neutral-hue));
   --primary-ink: oklch(0.2 0.008 var(--ink-hue));
@@ -43,7 +43,7 @@
   --surface-sunken: oklch(0.15 0.005 var(--dark-hue));
   --border: oklch(0.31 0.008 var(--dark-hue));
   --fg: oklch(0.95 0.005 var(--neutral-hue));
-  --fg-muted: oklch(0.74 0.01 var(--dark-hue));
+  --fg-muted: oklch(0.81 0.01 var(--dark-hue));
   --primary: oklch(0.95 0.005 var(--neutral-hue));
   --primary-fg: oklch(0.18 0.006 var(--dark-hue));
   --primary-ink: oklch(0.95 0.005 var(--neutral-hue));
@@ -107,7 +107,7 @@
   --color-on-scrim: var(--on-scrim);
 
   --font-sans: var(--font-pelak), ui-sans-serif, system-ui, sans-serif;
-  --container-page: 108rem;
+  --container-page: 96rem;
   /* Square-cut surfaces: the catalogue look. Only avatars and dots stay round. */
   --radius-md: 0.75rem;
   --radius-lg: 1rem;

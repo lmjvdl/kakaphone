@@ -15,10 +15,10 @@ interface SectionHeaderProps {
 /** Catalogue section head: ink rule on top, small index, a restrained title and a plain "show all" link. */
 export function SectionHeader({ title, index, icon, href }: SectionHeaderProps) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4 border-t border-fg pt-3 lg:mb-8">
+    <div className="mb-4 flex items-end justify-between gap-4 border-t border-fg pt-3 lg:mb-5">
       <div className="flex flex-col gap-1.5">
         {index && <span className="text-xs font-bold text-fg-muted">N° {index}</span>}
-        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight sm:text-3xl">
+        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight sm:text-2xl">
           {icon}
           {title}
         </h2>

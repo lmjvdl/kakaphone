@@ -17,7 +17,7 @@ export async function SupportSection() {
     ? await apiGet("/support/summary/", ticketSummarySchema, { token, revalidate: false }).catch(() => null)
     : null;
   return (
-    <section className="defer-render relative flex flex-col items-start gap-4 border-y border-border py-8 sm:flex-row sm:items-center sm:justify-between">
+    <section className="defer-render relative flex flex-col items-start gap-4 border-y border-border py-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-full bg-fg text-surface">
           <Headset className="size-6" />
