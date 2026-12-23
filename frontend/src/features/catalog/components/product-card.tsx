@@ -42,7 +42,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           <span className="absolute end-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-black text-accent-fg">−{formatNumber(product.discount_percent)}٪</span>
         )}
         {product.in_stock && (
-          <CardAddButton productId={product.id} productHref={productHref} needsChoice={product.colors.length > 0} className="absolute end-2 bottom-2 z-10" />
+          <CardAddButton productId={product.id} productHref={productHref} needsChoice={product.has_variants || product.colors.length > 0} className="absolute end-2 bottom-2 z-10" />
         )}
         {!product.in_stock && <span className="glass absolute start-2 bottom-2 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold">{strings.outOfStock}</span>}
       </div>
@@ -53,7 +53,9 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           </Link>
         </h3>
         <div className="flex min-h-4 items-center justify-between gap-2">
-          {product.colors.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+          {product.options.length > 1 && <span className="text-xs text-fg-muted">{formatNumber(product.options.length)} {product.option_title || strings.variety}</span>}
+          {product.colors.length > 0 && (
             <ul className="flex items-center gap-1" aria-label={strings.color}>
               {product.colors.slice(0, MAX_SWATCHES).map((color) => (
                 <li key={color.name} title={color.name}>
@@ -62,9 +64,8 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
               ))}
               {product.colors.length > MAX_SWATCHES && <li className="text-xs text-fg-muted">{`+${formatNumber(product.colors.length - MAX_SWATCHES)}`}</li>}
             </ul>
-          ) : (
-            <span />
           )}
+          </div>
           {product.discount_ends_at && <DiscountTimer endsAt={product.discount_ends_at} className="shrink-0" />}
         </div>
         <div className={cn("mt-auto border-t border-border pt-2", !product.in_stock && "opacity-55")}>
