@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import Any
 
-from django.conf import settings
 from django.db.models import QuerySet
 from django.utils import timezone
 
+from apps.marketplace.services.torob_items import torob_page_url
 from apps.orders.models import Order, OrderStatus
 
 COMPLETED_STATUSES = (OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
@@ -27,9 +27,8 @@ def torob_orders(after: datetime, limit: int) -> QuerySet[Order]:
 
 
 def build_torob_order(order: Order) -> dict[str, Any]:
-    base = settings.FRONTEND_URL.rstrip("/")
     products = [
-        {"product_url": f"{base}/product/{item.product.slug}", "product_price": item.unit_price, "quantity": item.quantity}
+        {"product_url": torob_page_url(item.product.slug, item.variant_id), "product_price": item.unit_price, "quantity": item.quantity}
         for item in order.items.all()
         if item.product is not None
     ]
