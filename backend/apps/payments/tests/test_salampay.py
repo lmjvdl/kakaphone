@@ -162,8 +162,8 @@ def test_payment_for_a_cancelled_order_is_kept_and_reported(stored) -> None:
 def test_order_refund_goes_back_through_salampay(stored) -> None:
     Payment.objects.update(status=PaymentStatus.PAID, ref_id="88")
     with patch(HTTP, return_value=_response(202, {"status": "accepted"})):
-        refund = refund_order_payment(stored.order, 400)
-    assert refund is not None and refund.tracking_code == refund.provider_id
+        [refund] = refund_order_payment(stored.order, 400)
+    assert refund.tracking_code == refund.provider_id
     body = {"final_status": {"value": 3}, "adjustment": {"reference_id": int(refund.provider_id), "pay": {"reference_id": REFERENCE}}}
     with patch(HTTP, return_value=_response(200, body)):
         sync_refund(refund)

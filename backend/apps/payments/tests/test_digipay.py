@@ -196,7 +196,7 @@ def test_refund_order_payment_registers_a_pending_refund(paid_digipay_order) -> 
     from apps.payments.services.refund import refund_order_payment
 
     with patch("apps.payments.services.refund.DigipayGateway.refund", return_value="R9") as refund:
-        result = refund_order_payment(paid_digipay_order, 400)
+        [result] = refund_order_payment(paid_digipay_order, 400)
     assert (result.tracking_code, result.amount, result.status) == ("R9", 400, RefundStatus.PENDING)
     assert refund.call_args.args[2] == 400
 
@@ -207,7 +207,7 @@ def test_refund_is_skipped_for_orders_not_paid_through_digipay(db) -> None:
     from apps.payments.services.refund import refund_order_payment
 
     order = Order.objects.create(number="PK6", user=User.objects.create(mobile="09120000001", username="v"), receiver_mobile="09120000001", items_total=1, total=1)
-    assert refund_order_payment(order, 1) is None
+    assert refund_order_payment(order, 1) == []
 
 
 def test_refused_refund_raises_and_unknown_outcome_stays_pending(paid_digipay_order) -> None:
@@ -220,7 +220,7 @@ def test_refused_refund_raises_and_unknown_outcome_stays_pending(paid_digipay_or
         with pytest.raises(DomainError):
             refund_order_payment(paid_digipay_order, 400)
     with patch("apps.payments.services.refund.DigipayGateway.refund", side_effect=GatewayError("timeout")):
-        pending = refund_order_payment(paid_digipay_order, 400)
+        [pending] = refund_order_payment(paid_digipay_order, 400)
     assert pending.status == "pending" and pending.tracking_code == "" and PaymentRefund.objects.filter(status="pending").count() >= 1
 
 
@@ -230,7 +230,7 @@ def test_sync_settles_pending_refunds(paid_digipay_order) -> None:
     from apps.payments.services.types import RefundOutcome
 
     with patch("apps.payments.services.refund.DigipayGateway.refund", return_value="R9"):
-        refund = refund_order_payment(paid_digipay_order, 400)
+        [refund] = refund_order_payment(paid_digipay_order, 400)
     with patch("apps.payments.services.refund.DigipayGateway.refund_status", return_value=RefundOutcome.PENDING):
         assert sync_pending_refunds() == 1
     with patch("apps.payments.services.refund.DigipayGateway.refund_status", return_value=RefundOutcome.SUCCESS):

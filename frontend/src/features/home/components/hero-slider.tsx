@@ -30,9 +30,9 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   useAutoplay(embla, AUTOPLAY_MS);
 
   return (
-    <section aria-roledescription="carousel" className="relative min-w-0">
-      <div ref={viewportRef} className="overflow-hidden rounded-3xl">
-        <div className="flex">
+    <section aria-roledescription="carousel" className="relative h-full min-w-0">
+      <div ref={viewportRef} className="h-full overflow-hidden">
+        <div className="flex h-full">
           {slides.map((slide, index) => (
             <HeroSlideCard key={slide.href + slide.title} slide={slide} priority={index === 0} />
           ))}

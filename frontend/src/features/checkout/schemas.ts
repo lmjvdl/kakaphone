@@ -48,10 +48,11 @@ export const paymentGatewaysSchema = z.array(paymentGatewaySchema);
 export type PaymentGateway = z.infer<typeof paymentGatewaySchema>;
 /** A payment method priced for the current order (`fee` and `total` in Toman). */
 export const paymentGatewayOptionSchema = paymentGatewaySchema.extend({
-  fee: z.number(), total: z.number(), description: z.string(), details: z.string(), fee_note: z.string(),
+  fee: z.number(), total: z.number(), max_amount: z.number().nullable(), steps: z.array(z.number()), description: z.string(), details: z.string(), fee_note: z.string(),
 });
 export type PaymentGatewayOption = z.infer<typeof paymentGatewayOptionSchema>;
 
+/** `steps`: the payments needed after the wallet balance; empty when the wallet covers the order. */
 export const quoteSchema = z.object({
   items_total: z.number(),
   insurance_total: z.number(),
@@ -66,6 +67,7 @@ export const quoteSchema = z.object({
   pickup: pickupSchema.nullable(),
   discount_code: z.string(),
   discount_amount: z.number(),
+  wallet_balance: z.number(),
   gateways: z.array(paymentGatewayOptionSchema),
   total: z.number(),
 });

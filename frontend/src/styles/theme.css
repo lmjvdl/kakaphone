@@ -33,6 +33,13 @@
   --scrim: oklch(0.14 0.01 var(--ink-hue) / 0.6);
   --on-scrim: oklch(0.99 0 0);
   --shadow-color: oklch(0.2 0.02 var(--ink-hue) / 0.16);
+
+  /* Device mock-ups of the home hero (titanium rim, black glass); real objects, so they look the same in both themes. */
+  --device-edge: oklch(0.62 0.012 70);
+  --device-shine: oklch(0.86 0.01 80 / 0.35);
+  --device-bezel: oklch(0.11 0.004 60);
+  --device-lens: oklch(0.32 0.05 265);
+  --device-ground: oklch(0.1 0.01 60 / 0.45);
 }
 
 /* Dark: warm graphite; primary flips to paper, the signal stays orange. */
@@ -105,6 +112,11 @@
   --color-glass: var(--glass);
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
+  --color-device-edge: var(--device-edge);
+  --color-device-shine: var(--device-shine);
+  --color-device-bezel: var(--device-bezel);
+  --color-device-lens: var(--device-lens);
+  --color-device-ground: var(--device-ground);
 
   --font-sans: var(--font-pelak), ui-sans-serif, system-ui, sans-serif;
   --container-page: 96rem;
@@ -115,6 +127,7 @@
   --radius-2xl: 1.75rem;
   --radius-3xl: 2.25rem;
   --radius-card: 1.5rem;
+  --shadow-device: 0 30px 50px -28px var(--device-ground), 0 8px 18px -12px var(--device-ground);
   --shadow-card: 0 18px 40px -22px var(--shadow-color);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -234,6 +247,15 @@
   }
 }
 
+@keyframes story {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes marquee {
   to {
     transform: translateX(50%);
@@ -241,6 +263,7 @@
 }
 
 @theme inline {
+  --animate-story: story 4500ms linear both;
   --animate-marquee: marquee 40s linear infinite;
   --animate-fade-up: fade-up 350ms var(--ease-smooth) backwards;
   --animate-tooltip-in: tooltip-in 160ms var(--ease-smooth) backwards;

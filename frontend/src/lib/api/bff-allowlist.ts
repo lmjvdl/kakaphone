@@ -1,6 +1,6 @@
 /** Backend path prefixes the browser may reach through the authenticated `/bff` proxy. */
 export const BFF_ALLOWED_PREFIXES = [
-  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/", "returns/", "buyer-photos/", "alerts/", "marketing/",
+  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/", "returns/", "buyer-photos/", "alerts/", "marketing/", "wallet/",
 ];
 
 /** Paths that work without a session (no token renewal is attempted for them). */

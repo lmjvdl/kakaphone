@@ -1,7 +1,12 @@
+from dataclasses import asdict
+
 from rest_framework import serializers
 
 from apps.common import messages
-from apps.orders.models import Order, OrderItem, OrderStatus, OrderStatusEvent
+from apps.common.iban import RefundAccountSerializer
+from apps.orders.models import Order, OrderCancellation, OrderItem, OrderStatus, OrderStatusEvent
+from apps.orders.services.progress import payment_progress
+from apps.orders.services.status import CANCELLABLE_STATUSES
 from apps.returns.models import ReturnPolicy
 from apps.shipping.services.pickup import pickup_info
 from apps.returns.selectors.eligibility import order_return_state, returnable_quantity
@@ -48,6 +53,14 @@ class OrderReturnSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
 
 
+class OrderCancellationSerializer(serializers.ModelSerializer):
+    refund_status_label = serializers.CharField(source="get_refund_status_display", read_only=True)
+
+    class Meta:
+        model = OrderCancellation
+        fields = ("by_customer", "reason", "refund_amount", "refund_iban", "refund_holder", "refund_status", "refund_status_label", "refund_reference", "refunded_at", "created_at")
+
+
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source="get_status_display", read_only=True)
@@ -57,6 +70,9 @@ class OrderSerializer(serializers.ModelSerializer):
     returns = OrderReturnSerializer(source="return_requests", many=True, read_only=True)
     pickup = serializers.SerializerMethodField()
     shipping_note = serializers.SerializerMethodField()
+    can_cancel = serializers.SerializerMethodField()
+    payment_progress = serializers.SerializerMethodField()
+    cancellation = OrderCancellationSerializer(read_only=True, default=None)
 
     class Meta:
         model = Order
@@ -64,8 +80,17 @@ class OrderSerializer(serializers.ModelSerializer):
             "shipping_is_pickup", "pickup",
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
             "city", "postal_code", "address_line", "items_total", "insurance_total", "discount_code", "discount_amount", "shipping_cost",
-            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns",
+            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns", "can_cancel", "cancellation", "payment_progress",
         )
+
+    def get_payment_progress(self, obj: Order) -> dict[str, object] | None:
+        """Paid and missing amounts of an order that is paid in several steps."""
+        progress = payment_progress(obj)
+        return asdict(progress) if progress else None
+
+    def get_can_cancel(self, obj: Order) -> bool:
+        """Whether the customer may call the order off: any time before it is handed to the carrier."""
+        return obj.status == OrderStatus.PENDING_PAYMENT or obj.status in CANCELLABLE_STATUSES
 
     def get_shipping_note(self, obj: Order) -> str:
         """The method's explanation (freight coordination, pay on delivery), read from the provider the order used."""
@@ -113,3 +138,13 @@ class AddressChoiceSerializer(serializers.Serializer):
     discount_code = serializers.CharField(max_length=30, required=False, allow_blank=True)
     pickup_confirmed = serializers.BooleanField(required=False, default=False)
     gateway_id = serializers.IntegerField(min_value=1, required=False)
+
+
+class CancelPaidOrderSerializer(RefundAccountSerializer):
+    """Cancelling a paid order needs the account its money goes back to."""
+
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class RegisterRefundSerializer(serializers.Serializer):
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")

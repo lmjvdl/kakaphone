@@ -9,10 +9,13 @@ from apps.common.exceptions import DomainError
 from apps.errorlog.models import ErrorOperation, ErrorReason, ErrorSource
 from apps.errorlog.services.record import record_error
 from apps.orders.models import Order, OrderStatus
-from apps.orders.services.status import cancel_pending_order, mark_order_paid
+from apps.orders.services.status import cancel_pending_order, hold_partly_paid_order, mark_order_paid
 from apps.payments.models import GatewayKind, Payment, PaymentGateway, PaymentStatus
 from apps.payments.services.gateways import build_gateway
+from apps.payments.services.steps import MIN_STEP, next_step
 from apps.payments.services.types import GatewayError
+from apps.wallet.selectors.wallet import wallet_balance
+from apps.wallet.services.ledger import deposit_payment, pay_order
 
 PAYMENT_SYNC_WINDOW = timedelta(hours=6)
 
@@ -32,32 +35,61 @@ def log_gateway_failure(operation: str, gateway_title: str, order: Order, error:
     )
 
 
-def start_payment(order: Order, gateway: PaymentGateway | None) -> str:
-    """Create a payment and return the gateway redirect URL. Cancels the order on failure."""
-    if gateway is None:
+def _abandon(order: Order) -> None:
+    """Give the goods back after a payment that did not work out; a part-paid order stays open for another try."""
+    if order.reserved_until is None:
         cancel_pending_order(order.pk)
+
+
+def start_payment(order: Order, gateway: PaymentGateway | None) -> str:
+    """Where to send the customer to pay the next part of the order.
+
+    The wallet pays first: when it covers the order, the order is settled at once and the result page is returned. Otherwise
+    the gateway is asked for the missing amount, or for as much of it as one payment can carry.
+    """
+    if settle_from_wallet(order.pk).status != OrderStatus.PENDING_PAYMENT:
+        return result_url(order)
+    if gateway is None:
+        _abandon(order)
         raise DomainError(messages.PAYMENT_GATEWAY_UNAVAILABLE, 503)
-    payment = Payment.objects.create(order=order, gateway=gateway, amount=order.total)
+    balance = wallet_balance(order.user)
+    amount = next_step(order.total - balance, gateway.max_amount)
+    if balance:
+        amount = max(amount, MIN_STEP)  # a tiny rest cannot be paid at a gateway; the surplus stays in the wallet
+    payment = Payment.objects.create(order=order, gateway=gateway, amount=amount)
     try:
         started = build_gateway(gateway).start(payment, callback_url(payment))
     except GatewayError as error:
         payment.status = PaymentStatus.FAILED
         payment.save(update_fields=["status", "updated_at"])
         log_gateway_failure(ErrorOperation.PAYMENT_START, gateway.title, order, error)
-        cancel_pending_order(order.pk)
+        _abandon(order)
         raise DomainError(messages.PAYMENT_START_FAILED, 502) from None
     payment.authority = started.authority
     payment.save(update_fields=["authority", "updated_at"])
     return started.redirect_url
 
 
+@transaction.atomic
+def settle_from_wallet(order_id: int) -> Order:
+    """Pay a waiting order out of its customer's wallet when the balance covers all of it (idempotent)."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status == OrderStatus.PENDING_PAYMENT and pay_order(order):
+        return mark_order_paid(order.pk)
+    return order
+
+
 def _settle_order(payment: Payment) -> Order:
-    """Mark the order paid; money that arrives after the order was closed is reported so staff can return it."""
-    order = mark_order_paid(payment.order_id)
+    """Put the verified money into the wallet, then settle the order from it, or keep the goods reserved while more is needed."""
+    Order.objects.select_for_update().get(pk=payment.order_id)
+    deposit_payment(payment)
+    order = settle_from_wallet(payment.order_id)
+    if order.status == OrderStatus.PENDING_PAYMENT:
+        return hold_partly_paid_order(order, payment.amount, wallet_balance(order.user))
     if order.status == OrderStatus.CANCELLED:
         record_error(
             source=ErrorSource.PAYMENT, operation=ErrorOperation.PAYMENT_VERIFY, reason=ErrorReason.REJECTED,
-            detail=f"payment {payment.ref_id} was settled after the order was cancelled; refund the customer",
+            detail=f"payment {payment.ref_id} was settled after the order was cancelled; the money is in the customer's wallet",
             method_title=payment.gateway.title, user=order.user, order_number=order.number,
         )
     return order
@@ -66,7 +98,7 @@ def _settle_order(payment: Payment) -> Order:
 @transaction.atomic
 def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
     """Verify with the gateway and settle the order (idempotent)."""
-    payment = Payment.objects.select_for_update().select_related("gateway", "order").get(pk=payment_id)
+    payment = Payment.objects.select_for_update(of=("self",)).select_related("gateway", "order__user").get(pk=payment_id)
     if payment.status != PaymentStatus.PENDING:
         return payment.order
     try:
@@ -84,7 +116,8 @@ def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
         return payment.order
     payment.status = PaymentStatus.FAILED
     payment.save(update_fields=["status", "updated_at"])
-    return cancel_pending_order(payment.order_id)
+    _abandon(Order.objects.select_for_update().get(pk=payment.order_id))
+    return Order.objects.get(pk=payment.order_id)
 
 
 def sync_pending_payments() -> int:

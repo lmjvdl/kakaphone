@@ -14,16 +14,13 @@ def report_delivery(order_id: int) -> None:
     Raises GatewayError so the caller can retry; every failure is also logged for the admins.
     """
     order = Order.objects.get(pk=order_id)
-    payment = (
-        Payment.objects.select_related("gateway")
-        .filter(order=order, status=PaymentStatus.PAID, gateway__kind=GatewayKind.DIGIPAY, purchase_type__in=CREDIT_PURCHASE_TYPES)
-        .first()
+    payments = Payment.objects.select_related("gateway").filter(
+        order=order, status=PaymentStatus.PAID, gateway__kind=GatewayKind.DIGIPAY, purchase_type__in=CREDIT_PURCHASE_TYPES,
     )
-    if payment is None:
-        return
     titles = list(order.items.values_list("title", flat=True))
-    try:
-        DigipayGateway(payment.gateway).deliver(payment, order, int(timezone.now().timestamp() * 1000), titles)
-    except GatewayError as error:
-        log_gateway_failure(ErrorOperation.PAYMENT_DELIVER, payment.gateway.title, order, error)
-        raise
+    for payment in payments:
+        try:
+            DigipayGateway(payment.gateway).deliver(payment, order, int(timezone.now().timestamp() * 1000), titles)
+        except GatewayError as error:
+            log_gateway_failure(ErrorOperation.PAYMENT_DELIVER, payment.gateway.title, order, error)
+            raise

@@ -11,11 +11,10 @@ from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock, is_existing_unit
 from apps.orders.models import Order, OrderItem
-from apps.payments.services.refund import refund_order_payment, refundable_payment
+from apps.payments.services.refund import refund_reference
 from apps.returns import messages
 from apps.returns.models import ReturnFault, ReturnItem, ReturnPolicy, ReturnRequest, ReturnStatus
 from apps.returns.services.events import notify_customer, record_status
-from apps.returns.validators.iban import is_valid_iban, normalize_iban
 
 CUSTOMER_EDITABLE = (ReturnStatus.REQUESTED, ReturnStatus.APPROVED, ReturnStatus.RECEIVED)
 CUSTOMER_CANCELLABLE = (ReturnStatus.REQUESTED, ReturnStatus.APPROVED)
@@ -87,10 +86,7 @@ def update_customer_details(request: ReturnRequest, *, tracking_code: str | None
     if tracking_code is not None:
         request.return_tracking_code = tracking_code
     if refund_iban is not None:
-        iban = normalize_iban(refund_iban)
-        if iban and not is_valid_iban(iban):
-            raise DomainError(messages.IBAN_INVALID)
-        request.refund_iban = iban
+        request.refund_iban = refund_iban
     if refund_holder is not None:
         request.refund_holder = refund_holder
     request.save()
@@ -184,9 +180,6 @@ def refund(request: ReturnRequest, *, adjustment: int, adjustment_note: str, ref
     """Finish a received return: freeze the final amount, book the sale as returned and tell the customer."""
     request = _locked(request)
     _require_status(request, ReturnStatus.RECEIVED)
-    through_gateway = refundable_payment(request.order) is not None
-    if not reference.strip() and not through_gateway:
-        raise DomainError(messages.REFUND_REFERENCE_REQUIRED)
     if adjustment and not adjustment_note.strip():
         raise DomainError(messages.REFUND_ADJUSTMENT_NOTE_REQUIRED)
     amount = request.items_refund + request.shipping_refund + adjustment
@@ -194,9 +187,7 @@ def refund(request: ReturnRequest, *, adjustment: int, adjustment_note: str, ref
         raise DomainError(messages.REFUND_NEGATIVE)
     if amount + _refunded_elsewhere(request) > request.order.total:
         raise DomainError(messages.REFUND_EXCEEDS_ORDER)
-    gateway_refund = refund_order_payment(request.order, amount)
-    if gateway_refund is not None:
-        reference = gateway_refund.tracking_code or gateway_refund.provider_id
+    reference = refund_reference(request.order, amount, reference, messages.REFUND_REFERENCE_REQUIRED)
     for row in request.items.all():
         if row.order_item_id and row.accepted_quantity:
             OrderItem.objects.filter(pk=row.order_item_id).update(

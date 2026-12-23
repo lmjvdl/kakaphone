@@ -8,6 +8,7 @@ import { Price } from "@/components/ui/price";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { InstallmentLine } from "@/features/catalog/components/installment-note";
 import type { ProductListItem } from "@/features/catalog/schemas";
 
 const MAX_SWATCHES = 4;
@@ -37,7 +38,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
             className="transition-smooth group-hover:scale-[1.04]"
           />
         </span>
-        <span className="absolute start-2 top-2 border border-border bg-surface-raised rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold text-fg-muted">{product.brand.name}</span>
+        {product.brand && <span className="absolute start-2 top-2 border border-border bg-surface-raised rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold text-fg-muted">{product.brand.name}</span>}
         {product.discount_percent > 0 && (
           <span className="absolute end-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-black text-accent-fg">−{formatNumber(product.discount_percent)}٪</span>
         )}
@@ -70,6 +71,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
         </div>
         <div className={cn("mt-auto border-t border-border pt-2", !product.in_stock && "opacity-55")}>
           <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} showBadge={false} />
+          {product.in_stock && <InstallmentLine offers={product.installments} />}
         </div>
       </div>
     </div>

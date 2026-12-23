@@ -15,7 +15,8 @@ from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
 from apps.marketing.models import DiscountCode
 from apps.marketing.services import discount as discounts
-from apps.orders.models import Order, OrderItem
+from apps.orders.messages import PARTLY_PAID_ORDER_OPEN
+from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.orders.models.order import torob_clid_validator
 from apps.orders.services.status import cancel_abandoned_orders, record_status
 from apps.payments.models import PaymentGateway
@@ -24,6 +25,7 @@ from apps.shipping.messages import PICKUP_CONFIRM_REQUIRED
 from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.pickup import pickup_info
 from apps.shipping.models import ShippingProvider
+from apps.wallet.selectors.wallet import wallet_balance
 from apps.shipping.services.quote import ShippingQuote, coordinated_quotes, quote_options, quote_shipping
 
 
@@ -35,6 +37,7 @@ class CheckoutQuote:
     discount_code: str = ""
     discount_amount: int = 0
     gateway_fee: int = 0
+    wallet_balance: int = 0
 
     @property
     def pickup(self) -> dict[str, object] | None:
@@ -42,12 +45,21 @@ class CheckoutQuote:
         return info.as_dict() if info else None
 
     @property
-    def total(self) -> int:
-        return self.cart["total"] - self.discount_amount + self.gateway_fee + (self.shipping.amount if self.shipping else 0)
+    def _before_fee(self) -> int:
+        return self.cart["total"] - self.discount_amount + (self.shipping.amount if self.shipping else 0)
 
-    def with_gateway(self, gateway: PaymentGateway) -> "CheckoutQuote":
+    @property
+    def total(self) -> int:
+        return self._before_fee + self.gateway_fee
+
+    @property
+    def payable(self) -> int:
+        """What is left to pay at the gateway after the wallet balance."""
+        return max(self.total - self.wallet_balance, 0)
+
+    def with_gateway(self, gateway: PaymentGateway | None) -> "CheckoutQuote":
         """The same quote priced for another payment gateway."""
-        return replace(self, gateway_fee=_goods_fee(gateway, self.cart, self.discount_amount))
+        return replace(self, gateway_fee=_goods_fee(gateway, self.cart, self.discount_amount, self._before_fee - self.wallet_balance))
 
 
 def _user_address(user: User, address_id: int) -> Address:
@@ -85,17 +97,18 @@ def _special_providers(cart: dict) -> list[ShippingProvider]:
 
 def quote_checkout(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", gateway: PaymentGateway | None = None) -> CheckoutQuote:
     """Cart totals plus every shipping option for the chosen address; the chosen (else default) one is priced in."""
+    _refuse_while_partly_paid(user)
     cancel_abandoned_orders(user)
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
     code, amount = _applied_discount(raw_code, user, cart)
-    applied = {"discount_code": code.code if code else "", "discount_amount": amount, "gateway_fee": _goods_fee(gateway, cart, amount)}
+    applied = {"discount_code": code.code if code else "", "discount_amount": amount, "wallet_balance": wallet_balance(user)}
     special = _special_providers(cart)
     options = coordinated_quotes(special) if special else quote_options(address, cart["items_total"], _parcel(cart), user)
     if not options:
-        return CheckoutQuote(cart, None, [], **applied)
+        return CheckoutQuote(cart, None, [], **applied).with_gateway(gateway)
     chosen = next((option for option in options if option.provider_id == provider_id), options[0])
-    return CheckoutQuote(cart, chosen, options, **applied)
+    return CheckoutQuote(cart, chosen, options, **applied).with_gateway(gateway)
 
 
 def valid_torob_clid(raw: str) -> str:
@@ -107,9 +120,16 @@ def valid_torob_clid(raw: str) -> str:
     return raw
 
 
-def _goods_fee(gateway: PaymentGateway | None, cart: dict, discount_amount: int) -> int:
-    """The gateway commission, charged on the goods price after the discount."""
-    return gateway_fee(gateway, cart["items_total"] + cart["insurance_total"] - discount_amount)
+def _goods_fee(gateway: PaymentGateway | None, cart: dict, discount_amount: int, through_gateway: int) -> int:
+    """The gateway commission on the goods price after the discount, as far as it is not already paid by the wallet."""
+    return gateway_fee(gateway, min(cart["items_total"] + cart["insurance_total"] - discount_amount, through_gateway))
+
+
+def _refuse_while_partly_paid(user: User) -> None:
+    """The wallet balance is promised to a part-paid order, so that one has to be finished or cancelled first."""
+    number = Order.objects.filter(user=user, status=OrderStatus.PENDING_PAYMENT, reserved_until__isnull=False).values_list("number", flat=True).first()
+    if number:
+        raise DomainError(PARTLY_PAID_ORDER_OPEN.format(number=number))
 
 
 def _new_number() -> str:
@@ -122,6 +142,7 @@ def _new_number() -> str:
 @transaction.atomic
 def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False, torob_clid: str = "", gateway: PaymentGateway | None = None) -> Order:
     """Snapshot the cart into a pending order, reserve stock and count the discount code use."""
+    _refuse_while_partly_paid(user)
     cancel_abandoned_orders(user)
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
@@ -132,7 +153,8 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         shipping = next((option for option in coordinated if option.provider_id == provider_id), coordinated[0])
     else:
         shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
-    fee = _goods_fee(gateway, cart, discount_amount)
+    before_fee = cart["total"] - discount_amount + shipping.amount
+    fee = _goods_fee(gateway, cart, discount_amount, before_fee - wallet_balance(user))
     if shipping.is_pickup and not pickup_confirmed:
         raise DomainError(PICKUP_CONFIRM_REQUIRED)
     ids = [line["product_id"] for line in cart["items"]]
@@ -145,7 +167,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount, gateway_fee=fee,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_needs_coordination=shipping.needs_coordination, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
-        parcel_height_cm=cart["height_cm"], total=cart["total"] - discount_amount + fee + shipping.amount,
+        parcel_height_cm=cart["height_cm"], total=before_fee + fee,
     )
     if code:
         discounts.redeem(code, user, order.number, discount_amount)
@@ -160,7 +182,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         original_price, unit_price = variant_prices(priced, variant)
         OrderItem.objects.create(
             order=order, product=stored, variant=variant, option_name=variant.option_name if variant else "",
-            color_name=variant.color_name if variant else "", color_hex=variant.color_hex if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
+            color_name=variant.color_name if variant else "", color_hex=variant.color_hex if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand_name, owner_name=stored.owner.name,
             quantity=quantity, original_price=original_price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
             unit_price=unit_price, cost_price=variant_cost(stored, variant), insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,

@@ -14,13 +14,14 @@ SEED_ICONS = SEED_MEDIA / "category-icons"
 SEED_BRANDS = SEED_MEDIA / "brands"
 
 
-def ensure_category(name: str, slug: str, parent: Category | None) -> Category:
-    category, _ = Category.objects.get_or_create(slug=slug, defaults={"name": name, "parent": parent})
+def ensure_category(name: str, slug: str, parent: Category | None, position: int) -> Category:
+    category, _ = Category.objects.get_or_create(slug=slug, defaults={"name": name, "parent": parent, "sort_order": position})
     if category.parent != parent:
         category.parent = parent
         category.save(update_fields=["parent"])
-    if not category.icon:
-        category.icon.save(f"{slug}.webp", ContentFile((SEED_ICONS / f"{slug}.webp").read_bytes()), save=True)
+    for field in (category.icon, category.image):
+        if not field:
+            field.save(f"{slug}.webp", ContentFile((SEED_ICONS / f"{slug}.webp").read_bytes()), save=True)
     return refresh_category_path(category)
 
 
@@ -30,10 +31,10 @@ class Command(BaseCommand):
     help = "Create the storefront category tree and brands."
 
     def handle(self, *args, **options) -> None:
-        for name, slug, children in CATEGORIES:
-            root = ensure_category(name, slug, None)
-            for child_name, child_slug in children:
-                ensure_category(child_name, child_slug, root)
+        for position, (name, slug, children) in enumerate(CATEGORIES, start=1):
+            root = ensure_category(name, slug, None, position)
+            for child_position, (child_name, child_slug) in enumerate(children, start=1):
+                ensure_category(child_name, child_slug, root, child_position)
         for position, (name, slug) in enumerate(BRANDS):
             brand, _ = Brand.objects.get_or_create(slug=slug, defaults={"name": name, "sort_order": position})
             logo = SEED_BRANDS / f"{slug}.png"

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "soft" | "ghost" | "accent" | "outline";
+type Variant = "primary" | "soft" | "ghost" | "accent" | "outline" | "danger" | "danger-ghost";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg hover:bg-accent hover:text-accent-fg",
@@ -10,6 +10,8 @@ const variants: Record<Variant, string> = {
   soft: "bg-surface-sunken text-fg hover:bg-border",
   outline: "border border-fg text-fg hover:bg-fg hover:text-surface",
   ghost: "text-fg hover:bg-surface-sunken",
+  danger: "bg-danger text-danger-fg hover:opacity-90",
+  "danger-ghost": "text-danger hover:bg-danger/10",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

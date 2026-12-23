@@ -11,6 +11,7 @@ export const LIVE_EVENT_KEYS = [
   "new_feedback",
   "low_stock",
   "pending_returns",
+  "pending_withdrawals",
 ] as const;
 export type LiveEventKey = (typeof LIVE_EVENT_KEYS)[number];
 
@@ -26,6 +27,7 @@ export const ZERO_COUNTS: LiveCounts = {
   new_feedback: 0,
   low_stock: 0,
   pending_returns: 0,
+  pending_withdrawals: 0,
 };
 
 /** The sidebar nav href whose badge this event key should bump. */
@@ -39,6 +41,7 @@ export const EVENT_HREF: Record<LiveEventKey, string> = {
   new_feedback: "/admin/feedback",
   low_stock: "/admin/inventory/stock",
   pending_returns: "/admin/returns",
+  pending_withdrawals: "/admin/wallet/withdrawals",
 };
 
 export interface LiveEvent {

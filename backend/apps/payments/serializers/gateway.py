@@ -9,7 +9,7 @@ class PaymentGatewaySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PaymentGateway
-        fields = ("id", "kind", "title", "merchant_id", "terminal_id", "terminal_key", "sandbox", "is_active", "is_default", "icon", "fee_percent", "description", "details", "fee_note", "test_mobiles", "has_merchant_id", "has_terminal_key")
+        fields = ("id", "kind", "title", "merchant_id", "terminal_id", "terminal_key", "sandbox", "is_active", "is_default", "icon", "fee_percent", "description", "details", "fee_note", "max_amount", "installment_months", "installment_down_percent", "test_mobiles", "has_merchant_id", "has_terminal_key")
         extra_kwargs = {"merchant_id": {"write_only": True, "required": False}, "terminal_key": {"write_only": True, "required": False}}
 
     def get_has_merchant_id(self, obj: PaymentGateway) -> bool:
@@ -27,7 +27,7 @@ class PaymentGatewaySerializer(serializers.ModelSerializer):
 class SelectableGatewaySerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentGateway
-        fields = ("id", "kind", "title", "is_default", "icon", "fee_percent", "description", "details", "fee_note")
+        fields = ("id", "kind", "title", "is_default", "icon", "fee_percent", "description", "details", "fee_note", "max_amount")
 
 
 class PaymentSerializer(serializers.ModelSerializer):

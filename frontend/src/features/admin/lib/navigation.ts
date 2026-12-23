@@ -67,6 +67,8 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/orders", label: "سفارش‌ها" },
       { href: "/admin/returns", label: "مرجوعی‌ها" },
       { href: "/admin/payments", label: "پرداخت‌ها" },
+      { href: "/admin/wallets", label: "کیف پول مشتریان" },
+      { href: "/admin/wallet/withdrawals", label: "درخواست‌های برداشت" },
       { href: "/admin/users", label: "کاربران" },
     ],
   },

@@ -10,7 +10,7 @@ from apps.inventory.models import InStoreSale
 from apps.orders.models import Order
 
 GATEWAY_CLEARING, INVENTORY, SALES_DISCOUNT_RETURNS = "1104", "1109", "4102"
-VAT_PAYABLE, SALES, OTHER_INCOME, COGS = "2103", "4101", "4105", "5101"
+VAT_PAYABLE, CUSTOMER_WALLETS, SALES, OTHER_INCOME, COGS = "2103", "2107", "4101", "4105", "5101"
 
 
 def _acc(code: str) -> Account:
@@ -18,13 +18,15 @@ def _acc(code: str) -> Account:
 
 
 def _order_lines(order: Order) -> list[LineInput]:
+    from apps.wallet.selectors.wallet import paid_from_wallet
+
     goods = order.items_total + order.insurance_total
     shipping_income = order.total - (goods - order.discount_amount)
     if shipping_income < 0:
         raise DomainError(messages.POSTING_ORDER_MISMATCH)
     vat = vat_of_sale(goods - order.discount_amount)
     cost = sum(item.quantity * item.cost_price for item in order.items.all())
-    lines = [LineInput(_acc(GATEWAY_CLEARING), debit=order.total)]
+    lines = [LineInput(_acc(CUSTOMER_WALLETS if paid_from_wallet(order) else GATEWAY_CLEARING), debit=order.total)]
     if order.discount_amount:
         lines.append(LineInput(_acc(SALES_DISCOUNT_RETURNS), debit=order.discount_amount))
     lines.append(LineInput(_acc(SALES), credit=goods - vat))
@@ -38,7 +40,7 @@ def _order_lines(order: Order) -> list[LineInput]:
 
 
 def post_order_paid(order_id: int) -> JournalEntry | None:
-    """Sale of a paid online order: money waits in the gateway clearing account until the gateway settles."""
+    """Sale of a paid online order: the money comes out of the customer's wallet, where every gateway payment is deposited first."""
     source = SourceRef("order", str(order_id), "paid")
 
     def build() -> JournalEntry:

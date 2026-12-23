@@ -39,7 +39,7 @@ export function BestSellersSection({ products }: { products: ProductListItem[] }
                     </span>
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-xs font-bold text-fg-muted">{product.brand.name}</span>
+                    {product.brand && <span className="text-xs font-bold text-fg-muted">{product.brand.name}</span>}
                     <span className="line-clamp-2 text-sm leading-6 font-bold">{product.title}</span>
                   </span>
                   <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} showBadge={false} />
