@@ -24,4 +24,13 @@ describe("BrandsSection", () => {
     const { container } = render(<BrandsSection brands={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("puts every brand with a logo in the phone row, past the grid limit too, and leaves the others to the grid", () => {
+    const mixed = [{ ...brands[0]!, id: 1, name: "بی‌لوگو", icon: null }, { ...brands[0]!, id: 2, name: "الف", icon: "/a.png" }, { ...brands[0]!, id: 3, name: "ب", icon: "/b.png" }];
+    render(<BrandsSection brands={mixed} limit={2} />);
+    const [plain, first, extra] = screen.getAllByRole("listitem");
+    expect(plain).toHaveClass("max-sm:hidden");
+    expect(first).not.toHaveClass("max-sm:hidden", "sm:hidden");
+    expect(extra).toHaveClass("sm:hidden");
+  });
 });

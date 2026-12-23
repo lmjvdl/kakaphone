@@ -40,6 +40,17 @@
   --device-bezel: oklch(0.11 0.004 60);
   --device-lens: oklch(0.32 0.05 265);
   --device-ground: oklch(0.1 0.01 60 / 0.45);
+
+  /* Very pale plates behind the category pictures of the home page; one hue each, equal lightness so none stands out. */
+  --tint-sky: oklch(0.925 0.048 250);
+  --tint-coral: oklch(0.925 0.048 38);
+  --tint-violet: oklch(0.925 0.048 300);
+  --tint-mint: oklch(0.925 0.048 160);
+  --tint-sun: oklch(0.925 0.048 88);
+  --tint-rose: oklch(0.925 0.048 5);
+  --tint-aqua: oklch(0.925 0.048 205);
+  --tint-lime: oklch(0.925 0.048 125);
+  --tint-lilac: oklch(0.925 0.048 325);
 }
 
 /* Dark: warm graphite; primary flips to paper, the signal stays orange. */
@@ -65,6 +76,15 @@
   --scrim: oklch(0.06 0.005 var(--dark-hue) / 0.7);
   --on-scrim: oklch(0.97 0.004 var(--dark-hue));
   --shadow-color: oklch(0.02 0.003 var(--dark-hue) / 0.6);
+  --tint-sky: oklch(0.34 0.05 250);
+  --tint-coral: oklch(0.34 0.05 38);
+  --tint-violet: oklch(0.34 0.05 300);
+  --tint-mint: oklch(0.34 0.05 160);
+  --tint-sun: oklch(0.34 0.05 88);
+  --tint-rose: oklch(0.34 0.05 5);
+  --tint-aqua: oklch(0.34 0.05 205);
+  --tint-lime: oklch(0.34 0.05 125);
+  --tint-lilac: oklch(0.34 0.05 325);
 }
 
 
@@ -117,6 +137,15 @@
   --color-device-bezel: var(--device-bezel);
   --color-device-lens: var(--device-lens);
   --color-device-ground: var(--device-ground);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-coral: var(--tint-coral);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-sun: var(--tint-sun);
+  --color-tint-rose: var(--tint-rose);
+  --color-tint-aqua: var(--tint-aqua);
+  --color-tint-lime: var(--tint-lime);
+  --color-tint-lilac: var(--tint-lilac);
 
   --font-sans: var(--font-pelak), ui-sans-serif, system-ui, sans-serif;
   --container-page: 96rem;

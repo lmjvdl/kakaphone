@@ -11,13 +11,7 @@ export const ENAMAD_FALLBACK_IMAGE = "/images/enamad.png";
 const MIN_SEAL_SIDE = 10;
 
 /** Trust seal linking to the enamad.ir verification page; falls back to a bundled image when the official one fails. */
-const SIZES = {
-  small: { width: 52, height: 56, className: "h-14 w-auto" },
-  large: { width: 94, height: 100, className: "h-24 w-auto" },
-} as const;
-
-export function EnamadSeal({ badge, size = "small" }: { badge: EnamadBadge; size?: keyof typeof SIZES }) {
-  const { width, height, className } = SIZES[size];
+export function EnamadSeal({ badge }: { badge: EnamadBadge }) {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -29,17 +23,17 @@ export function EnamadSeal({ badge, size = "small" }: { badge: EnamadBadge; size
 
   return (
     // The seal is verified by enamad.ir through the Referer header, so the link must not use noreferrer.
-    <a href={badge.href} target="_blank" rel="noopener" referrerPolicy="origin" aria-label="نماد اعتماد الکترونیکی" className="transition-smooth rounded-xl border border-border bg-fg p-1 hover:border-primary">
+    <a href={badge.href} target="_blank" rel="noopener" referrerPolicy="origin" aria-label="نماد اعتماد الکترونیکی" className="transition-smooth shrink-0 rounded-xl bg-fg p-1 hover:opacity-90">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imageRef}
         src={failed ? ENAMAD_FALLBACK_IMAGE : badge.image}
         alt="نماد اعتماد الکترونیکی"
         referrerPolicy="origin"
-        width={width}
-        height={height}
+        width={52}
+        height={56}
         loading="lazy"
-        className={className}
+        className="h-14 w-auto"
         onError={() => setFailed(true)}
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;

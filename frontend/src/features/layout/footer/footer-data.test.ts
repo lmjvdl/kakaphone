@@ -10,19 +10,19 @@ const product = (n: number): ProductListItem => ({
 });
 
 describe("footer data", () => {
-  it("links the first 8 categories and 4 best sellers plus the all-categories page", () => {
+  it("links the first 5 categories and 4 best sellers plus the all-categories page", () => {
     const columns = buildFooterColumns(Array.from({ length: 12 }, (_, i) => category(i + 1)), Array.from({ length: 12 }, (_, i) => product(i + 1)));
     const categories = columns.find((c) => c.id === "categories");
-    expect(categories?.links).toHaveLength(10);
+    expect(categories?.links).toHaveLength(7);
     expect(categories?.links[0]).toEqual({ label: "همه محصولات", href: "/products" });
     expect(categories?.links[1]).toEqual({ label: "دسته 1", href: "/category/c1" });
     expect(categories?.links.at(-1)?.href).toBe("/categories");
     expect(columns.find((c) => c.id === "best-sellers")?.links).toHaveLength(4);
     expect(columns.map((c) => c.id)).toEqual(["categories", "best-sellers", "service", "account"]);
   });
-  it("describes best sellers with link, thumbnail and final price", () => {
+  it("links best sellers by name only", () => {
     const [first] = buildFooterColumns([], [product(1)]).find((c) => c.id === "best-sellers")?.links ?? [];
-    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ تومان" });
+    expect(first).toEqual({ label: "کالا 1", href: "/product/p1" });
   });
   it("drops the best-sellers column when there are none", () => {
     expect(buildFooterColumns([], []).map((c) => c.id)).not.toContain("best-sellers");

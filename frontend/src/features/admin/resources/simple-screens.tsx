@@ -90,10 +90,13 @@ export function OwnersScreen() {
 export function BannersScreen() {
   const fields: FieldDef[] = [
     { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "eyebrow", label: "برچسب بالای عنوان", kind: "text", hint: "مثلاً تخفیف داغ" },
     { name: "subtitle", label: "زیرعنوان", kind: "text" },
+    { name: "cta", label: "متن دکمه", kind: "text", hint: "خالی = بدون دکمه" },
     { name: "href", label: "لینک مقصد", kind: "text", required: true, ltr: true, hint: "مثلاً /amazing یا /category/cups" },
-    { name: "tone", label: "رنگ پس‌زمینه (بدون تصویر)", kind: "select", required: true, options: [{ value: "primary", label: "رنگ اصلی" }, { value: "accent", label: "رنگ تأکیدی" }] },
-    { name: "image", label: "تصویر بنر", kind: "image", span: 2 },
+    { name: "tone", label: "رنگ کارت (بدون عکس تمام‌کارت)", kind: "select", required: true, options: [{ value: "primary", label: "رنگ اصلی" }, { value: "accent", label: "رنگ تأکیدی" }, { value: "dark", label: "تیره" }, { value: "orange", label: "نارنجی" }, { value: "violet", label: "یاسی" }] },
+    { name: "artwork", label: "تصویر کنار متن", kind: "image", span: 2, hint: "PNG یا WebP مربعی با پس‌زمینه‌ی شفاف؛ روی رنگ کارت می‌نشیند." },
+    { name: "image", label: "عکس تمام‌کارت", kind: "image", span: 2, hint: "کل کارت را می‌پوشاند و جای رنگ و تصویر کنار متن را می‌گیرد." },
     { name: "sort_order", label: "ترتیب", kind: "number" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "starts_at", label: "شروع نمایش", kind: "datetime" },
@@ -103,7 +106,7 @@ export function BannersScreen() {
     { key: "title", label: "عنوان" }, { key: "href", label: "لینک", className: "text-fg-muted" },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="بنرهای صفحه اصلی" description="اسلایدهای بالای داشبورد؛ بدون بنر فعال، اسلایدهای پیش‌فرض نمایش داده می‌شود." endpoint="content/banners/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="بنرهای صفحه اصلی" description="اسلایدهای بالای داشبورد؛ بدون بنر فعال، فقط یک کارت ساده‌ی «همه‌ی محصولات» نمایش داده می‌شود." endpoint="content/banners/" columns={columns} fields={fields} />;
 }
 
 export function HomeSectionsScreen() {

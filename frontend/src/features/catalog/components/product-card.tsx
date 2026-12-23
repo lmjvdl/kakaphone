@@ -26,7 +26,7 @@ interface ProductCardProps {
 export function ProductCard({ product, priority, className }: ProductCardProps) {
   const productHref = `/product/${product.slug}`;
   return (
-    <div className={cn("group relative flex h-full flex-col rounded-3xl border border-border bg-surface-raised p-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-card", className)}>
+    <div className={cn("group relative flex h-full flex-col rounded-3xl border border-border bg-surface-raised p-2 text-fg transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-card", className)}>
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-sunken">
         <span className="absolute inset-3">
           <MediaImage

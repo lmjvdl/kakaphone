@@ -1,23 +1,12 @@
-/** Serializable artwork keys so slides can cross the server/client boundary. */
-export type HeroArtName = "phone" | "offer" | "accessory";
+import type { HomeBanner } from "@/features/catalog/api";
+import { strings } from "@/lib/strings";
 
-export interface HeroSlide {
-  title: string;
-  subtitle: string;
-  href: string;
-  tone: "primary" | "accent";
-  image?: string | null;
-  /** Small label above the title. */
-  eyebrow?: string;
-  /** Call-to-action label. */
-  cta?: string;
-  /** Illustrated artwork shown when the slide has no photo. */
-  icon?: HeroArtName;
-}
+export type HeroSlide = Omit<HomeBanner, "id">;
 
-/** Fallback slides shown while no banner is configured in the admin panel. */
-export const defaultHeroSlides: HeroSlide[] = [
-  { eyebrow: "موبایل", title: "گوشی‌ات را با اطمینان انتخاب کن", subtitle: "گوشی‌های اصلی با گارانتی معتبر و ارسال سریع به سراسر کشور", href: "/categories", tone: "primary", cta: "مشاهده دسته‌بندی‌ها", icon: "phone" },
-  { eyebrow: "شگفت‌انگیز", title: "پیشنهادهای شگفت‌انگیز", subtitle: "تخفیف‌های ویژه روی پرفروش‌ترین کالاها", href: "/amazing", tone: "accent", cta: "دیدن تخفیف‌ها", icon: "offer" },
-  { eyebrow: "لوازم جانبی", title: "هر آنچه گوشی‌ات نیاز دارد", subtitle: "قاب، گلس، شارژر، هندزفری و پاوربانک از برندهای معتبر", href: "/products", tone: "primary", cta: "خرید محصولات", icon: "accessory" },
-];
+/** Whether white text and controls belong on the slide in both themes. */
+export const isDarkSlide = (slide: HeroSlide | undefined): boolean => Boolean(slide?.image) || slide?.tone === "dark";
+
+/** Plain text slide for the moment when no banner is active in the admin panel; it carries no picture. */
+export const emptyHeroSlide: HeroSlide = {
+  eyebrow: "", title: strings.shopAllProducts, subtitle: strings.shopAllProductsHint, cta: strings.showAll, href: "/products", tone: "dark", image: null, artwork: null,
+};

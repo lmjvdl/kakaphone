@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, BatteryFull, Signal, Wifi } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { MediaImage } from "@/components/ui/media-image";
 import type { ProductListItem } from "@/features/catalog/schemas";
+import { DeviceStatusBar } from "@/features/home/components/device-status-bar";
 import { cn } from "@/lib/cn";
 import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
@@ -24,15 +25,6 @@ function useStoryTimer(count: number) {
   return { index, held, setHeld, go: (step: 1 | -1) => setIndex((index + step + count) % count) };
 }
 
-function StatusBar() {
-  return (
-    <div aria-hidden dir="ltr" className="flex h-11 items-center justify-between px-5 text-[0.7rem] font-bold">
-      <span>9:41</span>
-      <span className="flex items-center gap-1"><Signal className="size-3" /><Wifi className="size-3" /><BatteryFull className="size-4" /></span>
-    </div>
-  );
-}
-
 /** Newest arrivals as phone stories: a live, tappable piece of the shop. Tap the sides to move, the card to open the product. */
 export function PhoneStories({ products }: { products: ProductListItem[] }) {
   const { index, held, setHeld, go } = useStoryTimer(products.length);
@@ -45,7 +37,7 @@ export function PhoneStories({ products }: { products: ProductListItem[] }) {
       ref={root} aria-roledescription="carousel" aria-label={strings.storiesTitle} className="relative flex h-full flex-col bg-[color-mix(in_oklab,var(--accent)_12%,var(--surface))]"
       onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
     >
-      <StatusBar />
+      <DeviceStatusBar className="h-11 px-5 text-[0.7rem]" />
       <div aria-hidden className="flex gap-1 px-4">
         {products.map((item, position) => (
           <span key={item.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-fg/15">

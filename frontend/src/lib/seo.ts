@@ -58,7 +58,7 @@ export function siteJsonLd(): Record<string, unknown>[] {
 export function navigationJsonLd(categories: { name: string; slug: string }[]): Record<string, unknown> {
   const sections = [
     { name: "همه‌ی محصولات", path: "/products" },
-    { name: "پیشنهادهای شگفت‌انگیز", path: "/amazing" },
+    { name: "تخفیف‌های داغ", path: "/amazing" },
     ...categories.slice(0, 8).map((category) => ({ name: category.name, path: `/category/${category.slug}` })),
     { name: "مقالات", path: "/articles" },
   ];

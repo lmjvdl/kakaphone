@@ -55,9 +55,24 @@ export const getHomeSections = () =>
     { tags: ["home-sections", "products"] },
   );
 
+const bannerSchema = z.object({
+  id: z.number(),
+  eyebrow: z.string().default(""),
+  title: z.string(),
+  subtitle: z.string(),
+  cta: z.string().default(""),
+  /** Photo filling the whole card. */
+  image: z.string().nullable(),
+  /** Transparent illustration beside the text of a colored card. */
+  artwork: z.string().nullable().default(null),
+  href: z.string(),
+  tone: z.enum(["primary", "accent", "dark", "orange", "violet"]),
+});
+export type HomeBanner = z.infer<typeof bannerSchema>;
+
 export const getBanners = () =>
   apiGet(
     "/content/banners/",
-    z.array(z.object({ id: z.number(), title: z.string(), subtitle: z.string(), image: z.string().nullable(), href: z.string(), tone: z.enum(["primary", "accent"]) })),
+    z.array(bannerSchema),
     { tags: ["banners"] },
   );

@@ -21,6 +21,14 @@ const dateFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeri
 export const formatDateTime = (iso: string): string => dateFormat.format(new Date(iso));
 
 const dayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", timeZone: TEHRAN });
+const weekdayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "long", month: "long", day: "numeric", timeZone: TEHRAN });
+
+/** Weekday with the Jalali day and month, e.g. «چهارشنبه ۲ دی». */
+export const formatWeekday = (iso: string): string => {
+  const parts = Object.fromEntries(weekdayFormat.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]));
+  return `${parts.weekday ?? ""} ${parts.day ?? ""} ${parts.month ?? ""}`;
+};
+
 const timeFormat = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit", timeZone: TEHRAN });
 
 /** Jalali calendar day, e.g. «۱۵ آبان ۱۴۰۵». */

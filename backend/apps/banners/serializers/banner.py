@@ -6,7 +6,7 @@ from apps.banners.models import Banner
 class BannerPublicSerializer(serializers.ModelSerializer):
     class Meta:
         model = Banner
-        fields = ("id", "title", "subtitle", "image", "href", "tone")
+        fields = ("id", "eyebrow", "title", "subtitle", "cta", "image", "artwork", "href", "tone")
 
     def validate_href(self, value: str) -> str:
         if not (value.startswith("/") and not value.startswith("//")) and not value.startswith(("https://", "http://")):

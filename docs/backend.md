@@ -56,7 +56,7 @@ OTP: کد ۵ رقمی، hash شده در cache، TTL ۱۲۰ ثانیه، فاص�
 - **محصول:** برند (کلید خارجی `PROTECT`)، دسته، قیمت، **درصد تخفیف با بازه‌ی زمانی**، `cost_price` (محرمانه)، هزینه‌ی بیمه، وزن، موجودی، `sold_count`.
 - **ویژگی‌های دینامیک:** متن/عدد/بله‌خیر/انتخابی؛ برای هر ویژگی می‌توان دسته‌های مرتبط تعیین کرد.
 - **فیلتر و جستجو** (`GET /api/catalog/products/`):
-  `category` (با زیرمجموعه‌ها)، `brand=a,b`، `min_price/max_price` (روی قیمت نهایی بعد از تخفیف)، `in_stock`، `has_discount`، `attr.<slug>=a,b`، `attr.<slug>.min/.max`، `search` (نرمال‌سازی ی/ک و ارقام)، `ordering`، `page/page_size`. مسیرهای `amazing/` (شگفت‌انگیز)، `best-sellers/` و `/api/catalog/facets/` (فیلترهای در دسترس).
+  `category` (با زیرمجموعه‌ها)، `brand=a,b`، `min_price/max_price` (روی قیمت نهایی بعد از تخفیف)، `in_stock`، `has_discount`، `attr.<slug>=a,b`، `attr.<slug>.min/.max`، `search` (نرمال‌سازی ی/ک و ارقام)، `ordering`، `page/page_size`. مسیرهای `amazing/` (تخفیف داغ)، `best-sellers/` و `/api/catalog/facets/` (فیلترهای در دسترس).
 - **سبد:** سرور برای کاربر لاگین‌شده؛ مهمان در مرورگر نگه‌داری می‌شود و با `guest-preview/` قیمت می‌گیرد و بعد از ورود با `merge/` ادغام می‌شود.
 - **Checkout:** `quote` (هزینه‌ی ارسال برای آدرس) ← `checkout` (ساخت سفارش، رزرو موجودی، شروع پرداخت). سفارش snapshot قیمت، آدرس و **قیمت خرید** را نگه می‌دارد. پرداخت ناموفق/منقضی (پیش‌فرض ۳۰ دقیقه، Celery beat) موجودی را برمی‌گرداند. callback درگاه idempotent است.
 
