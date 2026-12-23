@@ -12,7 +12,7 @@ from apps.wallet.selectors.wallet import wallet_balance
 from apps.wallet.services.withdrawal import request_withdrawal
 from apps.wallet.tests.test_split_payment import assert_ledger_is_sound
 
-pytestmark = [pytest.mark.django_db(transaction=True, serialized_rollback=True), pytest.mark.skipif(connection.vendor != "postgresql", reason="needs row locks")]
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.skipif(connection.vendor != "postgresql", reason="needs row locks")]
 
 
 def in_parallel(function, arguments: list) -> list:
