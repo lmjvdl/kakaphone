@@ -137,3 +137,4 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] Home page: the amazing offers section sits right under the hero.
 - [x] Site menu: the four quick links are tiles with icons.
 - [x] The mobile menu and search sheets close when a bottom tab or any link is pressed; home brands are small logo circles.
+- [x] Product variety: stock of a product can be divided by color, by variety (`ProductVariant.option_name`, titled by `Product.option_title`) or by both. One editor in the admin, a two-step picker on the product page and at the in-store counter, and the variety name on cart, orders, invoices, receipts, stocktakes, returns, installments, trade-ins, accounting descriptions and reports (new sales-by-variety report). Migrations only add columns; existing products and colors are unchanged.
