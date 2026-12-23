@@ -70,3 +70,39 @@ def test_delete_empty_leaf_category(admin_client) -> None:
     leaf = CategoryFactory()
     assert admin_client.delete(f"/api/admin/catalog/categories/{leaf.pk}/").status_code == 200
     assert not Category.objects.filter(pk=leaf.pk).exists()
+
+
+@pytest.mark.django_db
+def test_every_category_of_the_tree_has_a_picture() -> None:
+    from apps.catalog.selectors.categories import category_tree
+
+    root = CategoryFactory(icon="categories/icons/a.webp")
+    CategoryFactory(parent=root)
+    bare = CategoryFactory(name="ب")
+    CategoryFactory(parent=bare, image="categories/images/b.webp")
+    first, second = sorted(category_tree(only_active=False), key=lambda node: node["id"])
+    assert first["icon"].endswith("a.webp") and first["children"][0]["icon"] == first["icon"]
+    assert second["children"][0]["icon"].endswith("b.webp") and second["icon"] == second["children"][0]["icon"]
+
+
+@pytest.mark.django_db
+def test_data_migration_puts_phones_first_and_unbrands_the_privacy_glass() -> None:
+    from importlib import import_module
+
+    from django.apps import apps
+
+    from apps.catalog.models import Category
+    from apps.catalog.tests.factories import ProductFactory
+
+    migration = import_module("apps.catalog.migrations.0023_category_pictures_and_order")
+    CategoryFactory(slug="storage", name="آ")
+    CategoryFactory(slug="mobile-phones", name="ی")
+    CategoryFactory(slug="computer-accessories", name="الف")
+    glass, other = ProductFactory(title="گلس پرایوسی مدل A12 و A13"), ProductFactory(title="گلس شفاف A12")
+    migration.dress(apps, None)
+    migration.drop_wrong_brand(apps, None)
+    assert list(Category.objects.filter(parent=None, slug__contains="-").order_by("sort_order").values_list("slug", flat=True))[-2:] == ["mobile-phones", "computer-accessories"]
+    assert all(category.icon and category.image for category in Category.objects.filter(slug__in=("storage", "mobile-phones", "computer-accessories")))
+    glass.refresh_from_db()
+    other.refresh_from_db()
+    assert glass.brand is None and other.brand is not None

@@ -13,7 +13,7 @@ describe("ProfileMenu", () => {
   it("lists the cart first, then every account section", () => {
     render(<ProfileMenu />);
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/cart", "/orders", "/profile/addresses", "/returns", "/tickets", "/feedback"]);
+    expect(hrefs).toEqual(["/cart", "/orders", "/profile/wallet", "/profile/addresses", "/returns", "/tickets", "/feedback"]);
   });
   it("shows how many items wait in the cart", () => {
     cartState.itemsCount = 3;

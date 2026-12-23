@@ -1,4 +1,4 @@
-"""Real storefront taxonomy for the mobile shop: categories (name, slug, children) and brands (name, slug)."""
+"""Real storefront taxonomy for the mobile shop: categories (name, slug, children) in display order, and brands (name, slug)."""
 
 CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ("گوشی موبایل", "mobile-phones", (
@@ -7,7 +7,7 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     )),
     ("لوازم جانبی گوشی", "phone-accessories", (
         ("قاب و کاور", "cases-and-covers"), ("گلس و محافظ صفحه", "screen-protectors"), ("کابل و مبدل", "cables-and-adapters"),
-        ("هولدر و پایه نگهدارنده", "phone-holders"),
+        ("هولدر و پایه نگهدارنده", "phone-holders"), ("سایر لوازم جانبی", "other-mobile-accessories"),
     )),
     ("حافظه و ذخیره‌سازی", "storage", (
         ("کارت حافظه", "memory-cards"), ("فلش مموری", "usb-flash-drives"), ("فلش OTG موبایل", "otg-flash-drives"),
@@ -25,6 +25,8 @@ CATEGORIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ("اسپیکر و گیمینگ", "speakers-and-gaming", (
         ("اسپیکر بلوتوثی", "bluetooth-speakers"), ("دسته بازی موبایل", "mobile-gamepads"),
     )),
+    ("لوازم جانبی کامپیوتر", "computer-accessories", ()),
+    ("نور و تجهیزات فیلم‌برداری", "lighting-and-filming-gear", ()),
 )
 
 # Order matters: it becomes the display order, and brands with a logo in seed_media/brands come first.
@@ -41,11 +43,12 @@ KIND_BY_SLUG: dict[str, str] = {
     "mobile-phones": "phone", "samsung-phones": "phone", "apple-iphone": "phone", "xiaomi-phones": "phone", "realme-phones": "phone",
     "honor-phones": "phone", "huawei-phones": "phone", "nokia-phones": "phone", "feature-phones": "phone",
     "phone-accessories": "case", "cases-and-covers": "case", "screen-protectors": "glass", "cables-and-adapters": "cable",
-    "phone-holders": "holder",
+    "phone-holders": "holder", "other-mobile-accessories": "case",
     "storage": "card", "memory-cards": "card", "usb-flash-drives": "card", "otg-flash-drives": "card", "external-drives": "powerbank", "card-readers": "cable",
     "chargers-and-power-banks": "charger", "wall-chargers": "charger", "car-chargers": "charger", "wireless-chargers": "charger", "power-banks": "powerbank",
     "audio": "earbuds", "bluetooth-earbuds": "earbuds", "headphones": "headphones", "wired-earphones": "headphones",
     "smart-watches": "watch", "smartwatches": "watch", "smart-bands": "watch", "watch-straps": "watch",
     "speakers-and-gaming": "speaker", "bluetooth-speakers": "speaker", "mobile-gamepads": "gamepad",
+    "computer-accessories": "cable", "lighting-and-filming-gear": "holder",
 }
 PALETTES = ("titanium", "midnight", "starlight", "desert")

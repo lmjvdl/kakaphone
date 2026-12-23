@@ -26,7 +26,18 @@ def build_tree(categories: list[Category]) -> list[dict[str, Any]]:
         elif category.parent_id in nodes:
             nodes[category.parent_id]["children"].append(node)
         # else: parent is hidden (inactive), so this subtree is hidden too
+    for root in roots:
+        _fill_pictures(root, None)
     return roots
+
+
+def _fill_pictures(node: dict[str, Any], inherited: str | None) -> None:
+    """No category is ever shown without a picture: a missing one is borrowed from its image, its parent or its first child."""
+    node["icon"] = node["icon"] or node["image"] or inherited
+    for child in node["children"]:
+        _fill_pictures(child, node["icon"])
+    if not node["icon"]:
+        node["icon"] = next((child["icon"] for child in node["children"] if child["icon"]), None)
 
 
 TREE_CACHE_KEY = "catalog:category-tree:active"

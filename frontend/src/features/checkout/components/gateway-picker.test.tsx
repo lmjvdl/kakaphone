@@ -5,7 +5,7 @@ import { strings } from "@/lib/strings";
 import { GatewayPicker } from "./gateway-picker";
 
 const bank = { id: 3, kind: "zibal", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total: 1000, description: "پرداخت با همه‌ی کارت‌ها", details: "سفارش همان لحظه ثبت می‌شود.\n\nپرداخت یک‌جا", fee_note: "", max_amount: null, steps: [] };
-const digipay = { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00", fee: 90, total: 1090, description: "اعتباری و اقساطی", details: "", fee_note: "دیجی‌پی از فروشگاه کارمزد می‌گیرد." };
+const digipay = { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00", fee: 90, total: 1090, description: "اعتباری و اقساطی", details: "", fee_note: "دیجی‌پی از فروشگاه کارمزد می‌گیرد.", max_amount: null, steps: [] };
 
 describe("GatewayPicker", () => {
   it("shows every method with its description and commission before it is chosen", () => {

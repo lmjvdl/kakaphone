@@ -35,6 +35,9 @@ MODELS = {
     "audio": ["Pro", "Lite", "Air", "Bass"],
     "smart-watches": ["Watch 2", "Band 8", "Active", "Ultra"],
     "speakers-and-gaming": ["Go 4", "Flip 6", "Pro Max", "Pulse"],
+    "storage": ["32GB", "64GB", "128GB", "256GB"],
+    "computer-accessories": ["K380", "M185", "Hub 4"],
+    "lighting-and-filming-gear": ["LED 26", "Mini", "Pro 45"],
 }
 
 
