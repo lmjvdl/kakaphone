@@ -2,17 +2,20 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import type { CategoryNode } from "@/features/catalog/schemas";
+import { cn } from "@/lib/cn";
 
 const MAX_ROOTS = 5;
+/** Roots that fit beside the logo and actions on small laptops; the rest appear from `xl` up. */
+const COMPACT_ROOTS = 3;
 
 /** Desktop category strip; each root opens a plain list of its subcategories on hover or keyboard focus. */
 export function CategoryBar({ categories }: { categories: CategoryNode[] }) {
   return (
     <nav aria-label="دسته‌بندی‌ها" className="hidden min-w-0 lg:block">
-      <ul className="flex h-16 items-stretch gap-1">
-        {categories.slice(0, MAX_ROOTS).map((root) => (
-          <li key={root.id} className="group relative flex">
-            <Link href={`/category/${root.slug}`} className="transition-smooth flex items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-bold hover:bg-surface-sunken">
+      <ul className="flex h-16 items-stretch gap-0.5">
+        {categories.slice(0, MAX_ROOTS).map((root, index) => (
+          <li key={root.id} className={cn("group relative", index < COMPACT_ROOTS ? "flex" : "hidden xl:flex")}>
+            <Link href={`/category/${root.slug}`} className="transition-smooth flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-sm font-bold hover:bg-surface-sunken">
               {root.name}
               {root.children.length > 0 && <ChevronDown aria-hidden className="size-3.5 text-fg-muted" />}
             </Link>

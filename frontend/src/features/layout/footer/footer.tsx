@@ -25,17 +25,18 @@ export function Footer({ categories, bestSellers, gatewayKinds }: FooterProps) {
   const enamad = publicEnv.NEXT_PUBLIC_ENAMAD_URL;
   const badge = parseEnamadUrl(enamad);
   return (
-    <footer className="dark mt-24 overflow-hidden bg-surface text-fg">
-      <div className="page-container flex flex-col gap-10 pt-10 pb-28 lg:pt-14 lg:pb-8">
+    <footer className="dark mt-12 lg:mt-14 overflow-hidden bg-surface text-fg">
+      <div className="page-container flex flex-col gap-8 pt-8 pb-28 lg:gap-6 lg:pt-8 lg:pb-5">
         <FooterTrust />
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_3fr] lg:gap-16">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_3fr] lg:gap-12">
           <FooterBrand />
           <nav aria-label="پیوندهای فروشگاه" className="grid border-t border-border md:grid-cols-4 md:gap-8 md:border-0">
             {columns.map((column) => <FooterColumn key={column.id} column={column} />)}
           </nav>
         </div>
         <FooterBadges enamad={enamad} badge={badge} gatewayKinds={gatewayKinds} />
-        <nav aria-label="قوانین و مقررات" className="border-t border-border pt-6">
+        <div className="flex flex-col gap-4 border-t border-border pt-4 lg:flex-row-reverse lg:items-center lg:justify-between">
+        <nav aria-label="قوانین و مقررات">
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-fg-muted lg:justify-start">
             {legalLinks.map((link) => (
               <li key={link.href}>
@@ -44,7 +45,7 @@ export function Footer({ categories, bestSellers, gatewayKinds }: FooterProps) {
             ))}
           </ul>
         </nav>
-        <div className="flex flex-col items-center justify-between gap-4 text-xs text-fg-muted sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 text-xs text-fg-muted sm:flex-row lg:flex-row-reverse lg:justify-end">
           <p>© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
@@ -52,6 +53,7 @@ export function Footer({ categories, bestSellers, gatewayKinds }: FooterProps) {
             </div>
             <BackToTop />
           </div>
+        </div>
         </div>
       </div>
     </footer>
