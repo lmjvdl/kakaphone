@@ -14,7 +14,7 @@ interface PageProps {
 }
 
 export const metadata: Metadata = listingMetadata(
-  "پیشنهادهای شگفت‌انگیز",
+  "تخفیف‌های داغ",
   "تخفیف‌دارترین موبایل و لوازم جانبی با قیمت ویژه.",
   "/amazing",
   false,

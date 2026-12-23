@@ -15,11 +15,10 @@ describe("Footer", () => {
   });
 
   it("renders crawlable internal links and no contact block without configuration", () => {
-    const { container } = render(<Footer categories={categories} bestSellers={bestSellers} gatewayKinds={[]} />);
+    const { container } = render(<Footer categories={categories} bestSellers={bestSellers} gateways={[]} />);
     expect(container.querySelector("footer")).not.toBeNull();
     expect(screen.getByRole("link", { name: "یخچال" })).toHaveAttribute("href", "/category/cups");
     expect(screen.getByRole("link", { name: /یخچال آریا/ })).toHaveAttribute("href", "/product/arya-fridge");
-    expect(screen.getByText("۹۰٬۰۰۰ تومان")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "همه محصولات" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "پیگیری سفارش" })).toHaveAttribute("href", "/orders");
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();
@@ -27,7 +26,7 @@ describe("Footer", () => {
     expect(screen.getByText(/تمامی حقوق محفوظ است/)).toBeInTheDocument();
   });
   it("groups navigation links under accessible accordion headings", () => {
-    render(<Footer categories={categories} bestSellers={bestSellers} gatewayKinds={[]} />);
+    render(<Footer categories={categories} bestSellers={bestSellers} gateways={[]} />);
     const toggle = screen.getByRole("button", { name: "دسته‌بندی‌ها" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveAttribute("aria-controls");

@@ -7,7 +7,9 @@ import { PhoneLink } from "@/components/ui/phone-link";
 import { buildSocialLinks } from "@/features/layout/footer/footer-data";
 import { SocialIcons } from "@/features/layout/footer/social-icons";
 
-/** Brand block: logo, descriptive SEO text, contact details and social links. */
+const CONTACT_BOX = "transition-smooth h-10 min-w-0 rounded-xl border border-border px-3 text-xs text-fg-muted hover:border-fg hover:text-fg md:h-9";
+
+/** Brand block: logo with the social links, one descriptive sentence and the contact details. */
 export function FooterBrand() {
   const name = publicEnv.NEXT_PUBLIC_SITE_NAME;
   const phones = [
@@ -24,45 +26,35 @@ export function FooterBrand() {
     whatsapp: publicEnv.NEXT_PUBLIC_SOCIAL_WHATSAPP,
     linkedin: publicEnv.NEXT_PUBLIC_SOCIAL_LINKEDIN,
   });
-  const row = "flex items-center gap-3 rounded-2xl border border-border bg-surface px-3.5 py-2.5 text-fg-muted";
-  const iconBox = "flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink";
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
-        <Image src="/brand/logo-mark.png" alt="" width={56} height={56} className="dark:hidden" />
-        <Image src="/brand/logo-mark-on-dark.png" alt="" width={56} height={56} className="hidden dark:block" />
-        <span className="text-xl font-black text-primary-ink">{name}</span>
-      </Link>
-      <p className="max-w-md text-sm leading-7 text-fg-muted">
-        {name}، فروشگاه اینترنتی موبایل و لوازم جانبی؛ خرید آنلاین گوشی، قاب و گلس، شارژر،
-        هندزفری و پاوربانک از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
-      </p>
-      <address className="flex flex-col gap-2 text-sm not-italic">
-        {phones.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {phones.map((phone) => (
-              <PhoneLink
-                key={phone}
-                phone={phone}
-                className="transition-smooth h-10 rounded-full border border-border bg-surface px-3.5 text-fg-muted hover:border-primary hover:text-primary-ink"
-              />
-            ))}
-          </div>
-        )}
+    <div className="grid gap-3 md:grid-cols-2 md:gap-x-10 lg:grid-cols-1">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2" aria-label={name}>
+            <Image src="/brand/logo-mark-on-dark.png" alt="" width={32} height={32} />
+            <span className="text-base font-black">{name}</span>
+          </Link>
+          <SocialIcons links={socials} />
+        </div>
+        <p className="text-xs leading-6 text-fg-muted">
+          فروشگاه اینترنتی گوشی موبایل و لوازم جانبی از برندهای معتبر، با قیمت شفاف و ارسال به سراسر کشور.
+        </p>
+      </div>
+      <address className="grid grid-cols-2 gap-2 not-italic">
+        {phones.map((phone) => <PhoneLink key={phone} phone={phone} className={CONTACT_BOX} />)}
         {email && (
-          <a href={`mailto:${email}`} className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}>
-            <span className={iconBox}><Mail className="size-4" /></span>
-            <span dir="ltr" className="min-w-0 break-all">{email}</span>
+          <a href={`mailto:${email}`} dir="ltr" className={`${CONTACT_BOX} col-span-2 flex items-center justify-start gap-2 text-left`}>
+            <Mail aria-hidden className="size-4 shrink-0" />
+            <span className="truncate">{email}</span>
           </a>
         )}
         {address && (
-          <p className={row}>
-            <span className={iconBox}><MapPin className="size-4" /></span>
-            <span className="leading-6">{address}{postalCode && <span className="block text-xs">کد پستی: <bdi>{postalCode}</bdi></span>}</span>
+          <p className="col-span-2 flex items-start gap-2 text-xs leading-6 text-fg-muted">
+            <MapPin aria-hidden className="mt-1 size-4 shrink-0" />
+            <span>{address}{postalCode && <> · کد پستی: <bdi>{postalCode}</bdi></>}</span>
           </p>
         )}
       </address>
-      <SocialIcons links={socials} />
     </div>
   );
 }

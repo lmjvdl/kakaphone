@@ -14,12 +14,18 @@ const BUNDLED_LOGOS: Record<string, string> = {
   sadad: "/brand/sadad.svg",
 };
 
+const TILES = {
+  default: "h-12 w-16 rounded-xl border border-border bg-surface text-fg-muted",
+  /** Light plate for the dark footer, where dark logos would disappear; multiply melts the white box some logos carry. */
+  plate: "h-14 w-full rounded-2xl bg-on-scrim text-surface [&>img]:p-2.5 [&>img]:mix-blend-multiply",
+} as const;
+
 /** Logo of a payment method on a small tile; a card glyph when there is no image at all. */
-export function GatewayLogo({ gateway, className }: { gateway: Pick<PaymentGatewayOption, "icon" | "kind">; className?: string }) {
+export function GatewayLogo({ gateway, tile = "default" }: { gateway: Pick<PaymentGatewayOption, "icon" | "kind">; tile?: keyof typeof TILES }) {
   const src = mediaUrl(gateway.icon) ?? BUNDLED_LOGOS[gateway.kind];
   return (
-    <span className={cn("relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface", className)}>
-      {src ? <Image src={src} alt="" fill sizes="64px" unoptimized className="object-contain p-1.5" /> : <CreditCard aria-hidden className="size-6 text-fg-muted" strokeWidth={1.5} />}
+    <span className={cn("relative flex shrink-0 items-center justify-center overflow-hidden", TILES[tile])}>
+      {src ? <Image src={src} alt="" fill sizes="64px" unoptimized className="object-contain p-1.5" /> : <CreditCard aria-hidden className="size-5" strokeWidth={1.5} />}
     </span>
   );
 }

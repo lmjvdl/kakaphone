@@ -3,6 +3,8 @@ from pathlib import Path
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
+from apps.banners.models import Banner
+from apps.banners.seed import create_first_banners
 from apps.brands.models import Brand
 from apps.catalog.models import Category
 from apps.catalog.seed_data import BRANDS, CATEGORIES
@@ -26,7 +28,7 @@ def ensure_category(name: str, slug: str, parent: Category | None, position: int
 
 
 class Command(BaseCommand):
-    """Create the real mobile-shop categories and brands (idempotent; safe to run in production)."""
+    """Create the real mobile-shop categories, brands and first hero banners (idempotent; safe to run in production)."""
 
     help = "Create the storefront category tree and brands."
 
@@ -40,4 +42,5 @@ class Command(BaseCommand):
             logo = SEED_BRANDS / f"{slug}.png"
             if not brand.icon and logo.exists():
                 brand.icon.save(f"{slug}.png", ContentFile(logo.read_bytes()), save=True)
+        create_first_banners(Banner)
         self.stdout.write(self.style.SUCCESS("catalog ready"))

@@ -18,7 +18,7 @@ export async function ShopShell({ children }: { children: ReactNode }) {
       <main className="animate-fade-up page-container min-w-0 pt-4 pb-1 lg:pt-5">
         {children}
       </main>
-      <Footer categories={categories} bestSellers={bestSellers} gatewayKinds={gateways.map((gateway) => gateway.kind)} />
+      <Footer categories={categories} bestSellers={bestSellers} gateways={gateways} />
       <BottomNav />
       <CartAddedPrompt />
     </CartProvider>

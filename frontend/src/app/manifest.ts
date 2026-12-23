@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "سبد خرید", url: "/cart?source=shortcut", icons: [{ src: "/icons/shortcut-cart.png", sizes: "192x192", type: "image/png" }] },
       { name: "جستجو", url: "/search?source=shortcut", icons: [{ src: "/icons/shortcut-search.png", sizes: "192x192", type: "image/png" }] },
-      { name: "پیشنهادهای شگفت‌انگیز", url: "/amazing?source=shortcut", icons: [{ src: "/icons/shortcut-amazing.png", sizes: "192x192", type: "image/png" }] },
+      { name: "تخفیف‌های داغ", url: "/amazing?source=shortcut", icons: [{ src: "/icons/shortcut-amazing.png", sizes: "192x192", type: "image/png" }] },
       { name: "پیگیری سفارش‌ها", url: "/orders?source=shortcut", icons: [{ src: "/icons/shortcut-orders.png", sizes: "192x192", type: "image/png" }] },
     ],
     screenshots: [

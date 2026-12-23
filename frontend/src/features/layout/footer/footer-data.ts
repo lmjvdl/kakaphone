@@ -1,12 +1,8 @@
-import { formatToman } from "@/lib/format";
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 
 export interface FooterLink {
   label: string;
   href: string;
-  /** Product thumbnail and price line, set only for best-seller entries. */
-  image?: string | null;
-  caption?: string;
 }
 
 export interface FooterColumnData {
@@ -21,14 +17,13 @@ export interface SocialLink {
   href: string;
 }
 
-const TOP_CATEGORIES = 8;
+const TOP_CATEGORIES = 5;
 const TOP_BEST_SELLERS = 4;
 
 export const serviceLinks: FooterLink[] = [
   { label: "پشتیبانی و ثبت تیکت", href: "/tickets/new" },
   { label: "پیگیری تیکت‌ها", href: "/tickets" },
   { label: "پیگیری سفارش", href: "/orders" },
-  { label: "شرایط مرجوعی کالا", href: "/return-policy" },
   { label: "مقالات و راهنمای خرید", href: "/articles" },
   { label: "ارتباط با ما", href: "/contact" },
   { label: "انتقادات و پیشنهادات", href: "/feedback" },
@@ -48,7 +43,7 @@ export const accountLinks: FooterLink[] = [
   { label: "ورود | ثبت‌نام", href: "/login" },
   { label: "پروفایل من", href: "/profile" },
   { label: "سبد خرید", href: "/cart" },
-  { label: "پیشنهادهای شگفت‌انگیز", href: "/amazing" },
+  { label: "تخفیف‌های داغ", href: "/amazing" },
 ];
 
 /** Link columns for the footer: real internal links to the main categories and best-selling products help crawling and users. */
@@ -66,9 +61,7 @@ export function buildFooterColumns(categories: CategoryNode[], bestSellers: Prod
     {
       id: "best-sellers",
       title: "پرفروش‌ترین‌ها",
-      links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({
-        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatToman(p.final_price),
-      })),
+      links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({ label: p.title, href: `/product/${p.slug}` })),
     },
     { id: "service", title: "خدمات مشتریان", links: serviceLinks },
     { id: "account", title: "حساب کاربری", links: accountLinks },

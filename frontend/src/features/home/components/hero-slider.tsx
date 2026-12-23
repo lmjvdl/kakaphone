@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAutoplay } from "@/lib/hooks/use-autoplay";
 import { HeroControls } from "@/features/home/components/hero-controls";
 import { HeroSlideCard } from "@/features/home/components/hero-slide-card";
-import type { HeroSlide } from "@/features/home/hero-slides";
+import { isDarkSlide, type HeroSlide } from "@/features/home/hero-slides";
 
 const AUTOPLAY_MS = 5000;
 
@@ -39,6 +39,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         </div>
       </div>
       <HeroControls
+        dark={isDarkSlide(slides[selected])}
         labels={slides.map((slide) => slide.title)}
         selected={selected}
         onSelect={(index) => embla?.scrollTo(index)}

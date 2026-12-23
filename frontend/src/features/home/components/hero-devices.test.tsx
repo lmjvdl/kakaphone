@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
+import { CategoryCards } from "@/features/catalog/components/category-cards";
 import { AllProductsBar } from "@/features/home/components/all-products-bar";
 import { CategoriesSection } from "@/features/home/components/categories-section";
 import { PhoneStories } from "@/features/home/components/phone-stories";
@@ -46,12 +47,24 @@ it("opens the whole catalogue from the bar under the hero", () => {
   expect(screen.getByText(/۴۷ کالا/)).toBeInTheDocument();
 });
 
-it("shows every category and subcategory with its picture", () => {
-  const node = (id: number, children: CategoryNode[] = []): CategoryNode => ({ id, name: `دسته ${id}`, slug: `c${id}`, icon: `/i${id}.webp`, image: null, depth: 0, children });
-  render(<CategoriesSection categories={[node(1, [node(2), node(3)]), node(4)]} />);
-  for (const id of [1, 2, 3, 4]) {
+const node = (id: number, children: CategoryNode[] = []): CategoryNode => ({ id, name: `دسته ${id}`, slug: `c${id}`, icon: `/i${id}.webp`, image: null, depth: 0, children });
+const tree = [node(1, [node(2), node(3)]), node(4)];
+
+function expectPictures(ids: number[]) {
+  expect(screen.getAllByTestId("picture")).toHaveLength(ids.length);
+  for (const id of ids) {
     const link = screen.getByRole("link", { name: new RegExp(`دسته ${id}`) });
     expect(link).toHaveAttribute("href", `/category/c${id}`);
     expect(within(link).getByTestId("picture")).toHaveTextContent(`/i${id}.webp`);
   }
+}
+
+it("shows only the root categories on the home page", () => {
+  render(<CategoriesSection categories={tree} />);
+  expectPictures([1, 4]);
+});
+
+it("shows every category and subcategory with its picture on the categories page", () => {
+  render(<CategoryCards categories={tree} />);
+  expectPictures([1, 2, 3, 4]);
 });

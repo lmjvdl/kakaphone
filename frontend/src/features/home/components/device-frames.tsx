@@ -12,16 +12,19 @@ const KEY = "absolute rounded-full bg-device-edge";
 const BODY = "relative bg-device-edge shadow-device";
 const BEZEL = "relative h-full overflow-hidden bg-device-bezel ring-1 ring-device-shine";
 
-/** A tablet lying in landscape: metal rim, even bezel, front camera and side keys. The children are its screen. */
+/**
+ * A tablet lying in landscape: metal rim, even bezel, front camera and side keys. The children are its screen.
+ * On a phone the visitor already holds a device, so there the frame disappears and only its content is left.
+ */
 export function TabletFrame({ children, className }: DeviceProps) {
   return (
     <div className={cn("relative", className)}>
-      <span aria-hidden className={cn(KEY, "-top-[3px] start-[9%] h-[3px] w-12")} />
-      <span aria-hidden className={cn(KEY, "-top-[3px] start-[17%] h-[3px] w-12")} />
-      <div className={cn(BODY, "h-full rounded-[1.6rem] p-[3px] sm:rounded-[2.1rem]")}>
-        <div className={cn(BEZEL, "rounded-[1.45rem] p-2 sm:rounded-[1.95rem] sm:p-3.5")}>
-          <span aria-hidden className="absolute top-1/2 start-[3px] size-1 -translate-y-1/2 rounded-full bg-device-lens sm:start-1.5 sm:size-1.5" />
-          <div className="relative h-full overflow-hidden rounded-[1rem] bg-surface sm:rounded-[1.25rem]">{children}</div>
+      <span aria-hidden className={cn(KEY, "-top-[3px] start-[9%] h-[3px] w-12 max-sm:hidden")} />
+      <span aria-hidden className={cn(KEY, "-top-[3px] start-[17%] h-[3px] w-12 max-sm:hidden")} />
+      <div className="relative h-full sm:rounded-[2.1rem] sm:bg-device-edge sm:p-[3px] sm:shadow-device">
+        <div className="relative h-full overflow-hidden rounded-3xl sm:rounded-[1.95rem] sm:bg-device-bezel sm:p-3.5 sm:ring-1 sm:ring-device-shine">
+          <span aria-hidden className="absolute top-1/2 start-1.5 size-1.5 -translate-y-1/2 rounded-full bg-device-lens max-sm:hidden" />
+          <div className="relative h-full overflow-hidden rounded-3xl bg-surface sm:rounded-[1.25rem]">{children}</div>
         </div>
       </div>
     </div>

@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/seo";
 
 import { getBrands, getCategoryTree } from "@/features/catalog/api";
-import { DrawerNav } from "@/features/layout/drawer-nav";
+import { CategoryCards } from "@/features/catalog/components/category-cards";
+import { BrandsSection } from "@/features/home/components/brands-section";
 import { strings } from "@/lib/strings";
 
 export const metadata: Metadata = {
@@ -18,7 +19,8 @@ export default async function CategoriesPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }]} structuredData />
       <h1 className="text-xl font-black">{strings.categories}</h1>
-      <DrawerNav categories={categories} brands={brands} />
+      <CategoryCards categories={categories} />
+      <div className="mt-8"><BrandsSection brands={brands} limit={brands.length} /></div>
     </div>
   );
 }

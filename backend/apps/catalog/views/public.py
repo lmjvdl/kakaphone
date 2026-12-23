@@ -44,7 +44,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="amazing", pagination_class=None)
     def amazing(self, request: Request) -> Response:
-        """Discounted products for the 'شگفت‌انگیز' slider."""
+        """Discounted products for the 'تخفیف داغ' slider."""
         limit = settings.AMAZING_OFFERS_LIMIT
         data = ProductListSerializer(amazing_offers(limit), many=True, context={"request": request}).data
         return success_response(data)
