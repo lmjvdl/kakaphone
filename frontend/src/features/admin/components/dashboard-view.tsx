@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, Megaphone, MessageCircle, MessageSquareText, MessagesSquare, PackageX, Truck, Undo2, Images } from "lucide-react";
+import { AlertTriangle, Clock, Megaphone, MessageCircle, MessageSquareText, MessagesSquare, PackageX, Truck, Undo2, Images, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -27,6 +27,7 @@ const attention = [
   { key: "low_stock", label: "کالای کم‌موجود", href: "/admin/inventory/stock?status=low", icon: PackageX },
   { key: "pending_returns", label: "درخواست مرجوعی جدید", href: "/admin/returns?status=requested", icon: Undo2 },
   { key: "cancellations_to_refund", label: "سفارش لغو‌شده در انتظار بازپرداخت", href: "/admin/orders?refund=pending", icon: Undo2 },
+  { key: "pending_withdrawals", label: "درخواست برداشت از کیف پول", href: "/admin/wallet/withdrawals?status=pending", icon: Wallet },
   { key: "returns_to_refund", label: "مرجوعی در انتظار بازپرداخت", href: "/admin/returns?status=received", icon: Undo2 },
 ] as const;
 

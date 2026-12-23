@@ -38,6 +38,15 @@ export const cancellationSchema = z.object({
   refunded_at: z.string().nullable(),
 });
 
+export const paymentProgressSchema = z.object({
+  paid: z.number(),
+  remaining: z.number(),
+  steps: z.array(z.number()),
+  max_amount: z.number().nullable(),
+  gateway: z.string(),
+  reserved_until: z.string(),
+});
+
 export const orderSchema = z.object({
   number: z.string(),
   status: z.enum(["pending_payment", "paid", "processing", "packing", "shipped", "delivered", "cancelled"]),
@@ -69,6 +78,8 @@ export const orderSchema = z.object({
   can_cancel: z.boolean(),
   /** Refund of a paid order that was cancelled before shipping. */
   cancellation: cancellationSchema.nullable(),
+  /** Only for an order that is paid in several steps and still waits for the rest. */
+  payment_progress: paymentProgressSchema.nullable(),
 });
 
 export type Order = z.infer<typeof orderSchema>;

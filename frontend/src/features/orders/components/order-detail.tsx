@@ -10,6 +10,7 @@ import { CancellationCard } from "@/features/orders/components/cancellation-card
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import type { Order } from "@/features/orders/schemas";
+import { PaymentProgressCard } from "@/features/wallet/components/payment-progress-card";
 import { formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { variantLabel } from "@/lib/variant-label";
@@ -23,6 +24,7 @@ export function OrderDetail({ order }: { order: Order }) {
         <OrderStatusBadge order={order} />
       </div>
       <p className="text-sm text-fg-muted">{order.status_message}</p>
+      <PaymentProgressCard order={order} />
       <OrderTimeline order={order} />
       {order.tracking_code && <p className="text-sm">{strings.trackingCode}: <b dir="ltr">{order.tracking_code}</b></p>}
       <ul className="divide-y divide-border rounded-card border border-border bg-surface-raised">

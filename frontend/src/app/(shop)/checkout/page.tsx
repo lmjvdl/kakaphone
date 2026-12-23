@@ -5,6 +5,9 @@ import { z } from "zod";
 
 import { CheckoutView } from "@/features/checkout/components/checkout-view";
 import { addressSchema } from "@/features/checkout/schemas";
+import { orderSchema } from "@/features/orders/schemas";
+import { OpenOrderNotice } from "@/features/wallet/components/open-order-notice";
+import { walletSchema } from "@/features/wallet/schemas";
 import { getReturnPolicy } from "@/features/returns/api";
 import { ProductReturnNote } from "@/features/returns/components/product-return-note";
 import { getAccessToken } from "@/features/auth/lib/session";
@@ -21,11 +24,13 @@ export default async function CheckoutPage() {
     throw error;
   });
   const returnPolicy = await getReturnPolicy().catch(() => null);
+  const wallet = await apiGet("/wallet/", walletSchema, { token, revalidate: false });
+  const openOrder = wallet.open_order ? await apiGet(`/shop/orders/${encodeURIComponent(wallet.open_order)}/`, orderSchema, { token, revalidate: false }) : null;
   return (
     <div className="flex flex-col gap-4">
       <Breadcrumbs items={[{ name: strings.cart, href: "/cart" }, { name: strings.checkout, href: "/checkout" }]} />
       <h1 className="text-xl font-black">{strings.checkout}</h1>
-      <CheckoutView initialAddresses={addresses} />
+      {openOrder ? <OpenOrderNotice order={openOrder} /> : <CheckoutView initialAddresses={addresses} />}
       {returnPolicy && <ProductReturnNote enabled={returnPolicy.is_enabled} returnable windowDays={returnPolicy.window_days} />}
     </div>
   );

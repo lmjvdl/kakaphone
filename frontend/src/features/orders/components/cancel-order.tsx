@@ -14,6 +14,7 @@ import { RefundAccountFields } from "@/features/refund-account/components/refund
 import { refundAccountShape } from "@/features/refund-account/schemas";
 import { notify, requestJson } from "@/lib/api/client";
 import { formatToman } from "@/lib/format";
+import { strings } from "@/lib/strings";
 
 const cancelSchema = z.object({ ...refundAccountShape, reason: z.string().trim().max(500) });
 type CancelInput = z.input<typeof cancelSchema>;
@@ -63,7 +64,7 @@ function UnpaidCancelForm({ order, onClose }: { order: Order; onClose: () => voi
   };
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm leading-7 text-fg-muted">سفارش هنوز ثبت نهایی نشده است. با لغو آن، کالاها دیگر برای شما نگه داشته نمی‌شوند.</p>
+      <p className="text-sm leading-7 text-fg-muted">سفارش هنوز ثبت نهایی نشده است. با لغو آن، کالاها دیگر برای شما نگه داشته نمی‌شوند.{order.payment_progress && ` ${strings.cancelKeepsWallet}`}</p>
       <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => void submit()} className={DANGER}>لغو سفارش</Button>
         <Button variant="soft" onClick={onClose}>انصراف</Button>

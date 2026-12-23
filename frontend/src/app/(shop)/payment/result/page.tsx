@@ -30,7 +30,8 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
     throw error;
   });
   const failed = order.status === "cancelled";
-  const returnPolicy = failed ? null : await getReturnPolicy().catch(() => null);
+  const partial = order.payment_progress !== null;
+  const returnPolicy = failed || partial ? null : await getReturnPolicy().catch(() => null);
   const purchasedItems: AnalyticsItem[] = order.items.map((line) => ({
     item_id: String(line.id),
     item_name: line.title,
@@ -51,7 +52,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
         />
       )}
       <Breadcrumbs items={[{ name: strings.myOrders, href: "/orders" }, { name: strings.paymentResult, href: "/payment/result" }]} />
-      <OrderResultHero order={order} failed={failed} />
+      {partial ? <h1 className="text-xl font-black">{strings.openOrderTitle}</h1> : <OrderResultHero order={order} failed={failed} />}
       <OrderDetail order={order} />
       {!failed && returnPolicy?.is_enabled && <ReturnTerms policy={returnPolicy} />}
       <div className="grid gap-2 sm:grid-cols-2">

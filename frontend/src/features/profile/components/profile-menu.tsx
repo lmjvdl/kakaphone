@@ -1,4 +1,4 @@
-import { ChevronLeft, MapPin, LifeBuoy, MessageSquareHeart, PackageOpen, ShoppingCart, Undo2, type LucideIcon } from "lucide-react";
+import { ChevronLeft, MapPin, LifeBuoy, MessageSquareHeart, PackageOpen, ShoppingCart, Undo2, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -16,6 +16,7 @@ interface MenuItem {
 const ITEMS: readonly MenuItem[] = [
   { href: "/cart", label: strings.cart, icon: ShoppingCart, trailing: <CartCountPill /> },
   { href: "/orders", label: strings.myOrders, icon: PackageOpen },
+  { href: "/profile/wallet", label: strings.wallet, icon: Wallet },
   { href: "/profile/addresses", label: strings.myAddresses, icon: MapPin },
   { href: "/returns", label: "مرجوعی‌های من", icon: Undo2 },
   { href: "/tickets", label: strings.myTickets, icon: LifeBuoy },

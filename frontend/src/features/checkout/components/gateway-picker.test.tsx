@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { strings } from "@/lib/strings";
 import { GatewayPicker } from "./gateway-picker";
 
-const bank = { id: 3, kind: "zibal", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total: 1000, description: "پرداخت با همه‌ی کارت‌ها", details: "سفارش همان لحظه ثبت می‌شود.\n\nپرداخت یک‌جا", fee_note: "" };
+const bank = { id: 3, kind: "zibal", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total: 1000, description: "پرداخت با همه‌ی کارت‌ها", details: "سفارش همان لحظه ثبت می‌شود.\n\nپرداخت یک‌جا", fee_note: "", max_amount: null, steps: [] };
 const digipay = { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00", fee: 90, total: 1090, description: "اعتباری و اقساطی", details: "", fee_note: "دیجی‌پی از فروشگاه کارمزد می‌گیرد." };
 
 describe("GatewayPicker", () => {
@@ -28,7 +28,7 @@ describe("GatewayPicker", () => {
   });
 
   it("falls back to a general reason and hides the switch when every method has a commission", () => {
-    render(<GatewayPicker gateways={[{ ...digipay, fee_note: "" }]} selectedId={2} pending={false} onSelect={vi.fn()} />);
+    render(<GatewayPicker gateways={[{ ...digipay, fee_note: "", max_amount: null, steps: [] }]} selectedId={2} pending={false} onSelect={vi.fn()} />);
     expect(screen.getByText(strings.gatewayFeeNote)).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

@@ -17,6 +17,8 @@ import { GatewayPicker } from "@/features/checkout/components/gateway-picker";
 import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
 import { AddressForm } from "@/features/checkout/components/address-form";
 import { ShippingSection, type ShippingState } from "@/features/checkout/components/shipping-section";
+import { SplitPaymentNotice } from "@/features/wallet/components/split-payment-notice";
+import { formatToman } from "@/lib/format";
 import type { Cart } from "@/features/cart/schemas";
 import { checkoutResultSchema, quoteSchema, type Address } from "@/features/checkout/schemas";
 import type { z } from "zod";
@@ -87,6 +89,11 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   /** The last known methods stay on screen while a new quote loads, so the list never jumps. */
   const gateways = outcome?.data?.gateways ?? [];
   const gateway = gateways.find((option) => option.id === gatewayId) ?? gateways[0];
+  const total = gateway?.total ?? quote?.total ?? 0;
+  const walletShare = quote === null ? 0 : Math.min(quote.wallet_balance, total);
+  const steps = quote === null ? [] : (gateway?.steps ?? []);
+  const [firstStep] = steps;
+  const walletPaysAll = walletShare > 0 && steps.length === 0;
   const slow = useDelayedFlag(requestKey !== null && current === null ? requestKey : null, SLOW_QUOTE_MS);
   const pickupConfirmed = quote !== null && pickupConfirmedFor === quote.shipping_provider_id;
   const canPay = quote !== null && gateway !== undefined && !quote.shipping_unavailable && !paying && (quote.pickup === null || pickupConfirmed);
@@ -143,6 +150,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
         <GatewayPicker gateways={gateways} selectedId={gateway?.id ?? null} pending={quote === null} onSelect={setGatewayId} />
+        {quote !== null && gateway?.max_amount && <SplitPaymentNotice steps={gateway.steps} limit={gateway.max_amount} />}
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary
@@ -163,8 +171,15 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
                   <b className="min-w-0 text-end">{gateway.title}</b>
                 </p>
               )}
-              <Button onClick={pay} disabled={!canPay} className="h-12">
-                {paying ? strings.redirectingToGateway : strings.payNow}
+              {walletShare > 0 && (
+                <p className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-fg-muted">{strings.walletUsed}</span>
+                  <b className="text-success">−{formatToman(walletShare)}</b>
+                </p>
+              )}
+              {walletPaysAll && <p className="text-sm leading-7">{strings.walletPaysAll}</p>}
+              <Button onClick={pay} disabled={!canPay} className="h-auto min-h-12 py-2">
+                {paying ? strings.redirectingToGateway : walletPaysAll ? strings.payFromWallet : firstStep !== undefined && (walletShare > 0 || steps.length > 1) ? strings.payStep(formatToman(firstStep)) : strings.payNow}
               </Button>
               {!canPay && !paying && current !== null && <p className="text-center text-xs text-fg-muted">{quote?.pickup ? strings.pickupConfirmRequired : strings.shippingRequiredHint}</p>}
             </>
