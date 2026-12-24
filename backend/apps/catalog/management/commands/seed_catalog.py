@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from apps.banners.models import Banner
 from apps.banners.seed import create_first_banners
 from apps.brands.models import Brand
+from apps.brands.profiles import fill_brand_profiles
 from apps.catalog.models import Category
 from apps.catalog.seed_data import BRANDS, CATEGORIES
 from apps.catalog.services.category import refresh_category_path
@@ -13,7 +14,6 @@ from apps.catalog.services.category import refresh_category_path
 
 SEED_MEDIA = Path(__file__).resolve().parents[2] / "seed_media"
 SEED_ICONS = SEED_MEDIA / "category-icons"
-SEED_BRANDS = SEED_MEDIA / "brands"
 
 
 def ensure_category(name: str, slug: str, parent: Category | None, position: int) -> Category:
@@ -38,9 +38,7 @@ class Command(BaseCommand):
             for child_position, (child_name, child_slug) in enumerate(children, start=1):
                 ensure_category(child_name, child_slug, root, child_position)
         for position, (name, slug) in enumerate(BRANDS):
-            brand, _ = Brand.objects.get_or_create(slug=slug, defaults={"name": name, "sort_order": position})
-            logo = SEED_BRANDS / f"{slug}.png"
-            if not brand.icon and logo.exists():
-                brand.icon.save(f"{slug}.png", ContentFile(logo.read_bytes()), save=True)
+            Brand.objects.get_or_create(slug=slug, defaults={"name": name, "sort_order": position})
+        fill_brand_profiles(Brand)
         create_first_banners(Banner)
         self.stdout.write(self.style.SUCCESS("catalog ready"))
