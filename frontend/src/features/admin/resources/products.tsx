@@ -23,7 +23,7 @@ import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/co
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { brandSource, type FieldDef } from "@/features/admin/lib/fields";
-import { useListParam } from "@/features/admin/lib/list-url";
+import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { FieldError } from "@/features/admin/components/ui/field-error";
@@ -282,7 +282,7 @@ export function ProductEditor({ id }: { id: string | null }) {
       fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
       row={row}
       onSaved={saved}
-      onDeleted={() => router.replace("/admin/products")}
+      onDeleted={() => router.replace(listHref("/admin/products"))}
       images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={row} onChanged={() => void refreshImages()} /></Card> : null}
     />
   );

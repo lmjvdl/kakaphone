@@ -152,3 +152,4 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] Admin products: one-tap copy (`services/duplicate.py`, hidden and with zero stock), deletion only when nothing references the product (`services/deletion.py`), muted background for inactive rows and cards, square uncropped thumbnails, stock editable for variant products from the main form, and every option list loads all its rows (brands were cut at 30).
 - [x] Images can be pasted from the clipboard wherever they can be uploaded (`components/ui/paste-zone.tsx`).
 - [x] Brand descriptions, search texts and logos (`apps.brands.profiles`, migration 0004) fill only what staff left empty; brands without a trustworthy logo keep none.
+- [x] Admin lists reopen at the scroll position they were left at (`lib/use-list-scroll.ts`), with the page and filters they already kept.
