@@ -12,6 +12,20 @@ class ShippingMode(models.TextChoices):
     SPECIAL = "special", "روش خاص (باربری و هماهنگی)"
 
 
+class LiveProductManager(models.Manager):
+    """Products that are not soft-deleted; the default manager, so every list, picker and lookup skips deleted ones."""
+
+    def get_queryset(self) -> models.QuerySet:
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
+class DeletedProductManager(models.Manager):
+    """Soft-deleted products only."""
+
+    def get_queryset(self) -> models.QuerySet:
+        return super().get_queryset().filter(deleted_at__isnull=False)
+
+
 class Product(SeoModel, TimeStampedModel):
     """A sellable product. Prices are integer Toman; cost_price is admin-only."""
 
@@ -50,6 +64,11 @@ class Product(SeoModel, TimeStampedModel):
         "shipping.ShippingProvider", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
         limit_choices_to={"kind": "freight"}, help_text="Required when the shipping mode is special.",
     )
+    deleted_at = models.DateTimeField(null=True, blank=True, editable=False, help_text="Set while the product is soft-deleted; unrelated to is_active.")
+
+    objects = LiveProductManager()
+    deleted_objects = DeletedProductManager()
+    all_objects = models.Manager()
 
     class Meta:
         ordering = ("-created_at",)
