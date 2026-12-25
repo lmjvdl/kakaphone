@@ -71,7 +71,7 @@ def download_image(url: str) -> bytes:
 def import_product(data: dict, fetch: Callable[[str], bytes] = download_image) -> tuple[Product, bool]:
     """Create (or skip, when the slug exists) one product from a Store API payload."""
     slug = slugify(unquote(data["slug"]), allow_unicode=True)[:220]
-    existing = Product.objects.filter(slug=slug).first()
+    existing = Product.all_objects.filter(slug=slug).first()
     if existing:
         return existing, False
     title = html.unescape(data["name"])[:200]
