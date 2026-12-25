@@ -2,7 +2,7 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Children, type ReactNode } from "react";
+import { Children, useCallback, useSyncExternalStore, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import { useAutoplay } from "@/lib/hooks/use-autoplay";
@@ -15,7 +15,7 @@ interface SliderProps {
   autoplayMs?: number;
 }
 
-/** RTL-aware free-scroll carousel with desktop arrows. */
+/** RTL-aware free-scroll carousel; desktop arrows appear only when there is something to scroll to. */
 export function Slider({ children, slideClassName, className, autoplayMs = 4500 }: SliderProps) {
   const [viewportRef, embla] = useEmblaCarousel({
     direction: "rtl",
@@ -24,6 +24,11 @@ export function Slider({ children, slideClassName, className, autoplayMs = 4500 
     containScroll: "trimSnaps",
   });
   useAutoplay(embla, autoplayMs);
+  const onResize = useCallback((notify: () => void) => {
+    embla?.on("reInit", notify);
+    return () => void embla?.off("reInit", notify);
+  }, [embla]);
+  const scrollable = useSyncExternalStore(onResize, () => embla !== undefined && (embla.canScrollNext() || embla.canScrollPrev()), () => false);
   return (
     <div className={cn("group/slider relative", className)}>
       <div ref={viewportRef} className="overflow-hidden">
@@ -33,8 +38,12 @@ export function Slider({ children, slideClassName, className, autoplayMs = 4500 
           ))}
         </div>
       </div>
-      <SliderArrow side="start" label="قبلی" onClick={() => embla?.scrollPrev()} />
-      <SliderArrow side="end" label="بعدی" onClick={() => embla?.scrollNext()} />
+      {scrollable && (
+        <>
+          <SliderArrow side="start" label="قبلی" onClick={() => embla?.scrollPrev()} />
+          <SliderArrow side="end" label="بعدی" onClick={() => embla?.scrollNext()} />
+        </>
+      )}
     </div>
   );
 }

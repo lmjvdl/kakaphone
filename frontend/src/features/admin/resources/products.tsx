@@ -23,6 +23,8 @@ import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/co
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { brandSource, type FieldDef } from "@/features/admin/lib/fields";
+import { useCan } from "@/features/admin/lib/access-context";
+import { PERMISSIONS } from "@/features/admin/lib/permissions";
 import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
@@ -49,7 +51,7 @@ const productFields: FieldDef[] = [
   { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی». اگر گارانتی ندارد خالی بگذارید؛ چیزی به مشتری نمایش داده نمی‌شود." },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط برای شکستگی یا خرابی هنگام باز کردن بسته." },
   { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes },
-  { name: "special_shipping_provider", label: "روش باربری (فقط برای روش خاص)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
+  { name: "special_shipping_provider", label: "روش باربری (فقط برای روش خاص)", kind: "select", optionsFrom: { path: "catalog/products/freight-methods/", labelKey: "title" } },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "width_cm", label: "عرض بسته‌بندی (سانتی‌متر)", kind: "number", required: true },
@@ -72,13 +74,14 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
     if (result.ok) onSaved();
     return result.ok;
   };
+  const showsCost = useCan()(PERMISSIONS.costView);
   const discounted = field === "price" && num(row, "final_price") < num(row, "price");
   return (
     <InlinePriceCell
       value={num(row, field)}
       label={`${PRICE_LABELS[field]} ${str(row, "title")}`}
       onSave={save}
-      hint={(draft) => profitHint(row, field, draft)}
+      hint={showsCost ? (draft) => profitHint(row, field, draft) : undefined}
       secondary={discounted && <>نهایی: {formatToman(num(row, "final_price"))} ({formatNumber(num(row, "discount_percent"))}٪ تخفیف)</>}
     />
   );
@@ -113,6 +116,7 @@ function ActiveCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
 const ACTIONS_WIDTH = 156;
 
 export function ProductsScreen() {
+  const showsCost = useCan()(PERMISSIONS.costView);
   const router = useRouter();
   const [brand, setBrand] = useListParam("brand");
   const [category, setCategory] = useListParam("category");
@@ -123,8 +127,12 @@ export function ProductsScreen() {
   const columns = (reload: () => void): Column[] => [
     { key: "title", label: "محصول", width: "28%", render: (r) => <ProductCell row={r} /> },
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
-    { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
-    { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
+    ...(showsCost
+      ? [
+          { key: "cost_price", label: "قیمت خرید", render: (r: Row) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
+          { key: "unit_profit", label: "سود واحد", render: (r: Row) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
+        ]
+      : []),
     { key: "stock", label: "موجودی", render: (r) => <ProductStockCell row={r} onSaved={reload} /> },
     { key: "is_active", label: "وضعیت", render: (r) => <ActiveCell row={r} onSaved={reload} /> },
   ];

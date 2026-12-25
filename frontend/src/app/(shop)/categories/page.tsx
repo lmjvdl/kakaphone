@@ -20,7 +20,7 @@ export default async function CategoriesPage() {
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }]} structuredData />
       <h1 className="text-xl font-black">{strings.categories}</h1>
       <CategoryCards categories={categories} />
-      <div className="mt-8"><BrandsSection brands={brands} limit={brands.length} /></div>
+      <div className="mt-8"><BrandsSection brands={brands} /></div>
     </div>
   );
 }
