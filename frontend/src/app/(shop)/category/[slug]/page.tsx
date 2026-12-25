@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCategoryTree } from "@/features/catalog/api";
-import { SubcategoryChips } from "@/features/catalog/components/subcategory-chips";
+import { CategoryLevelTiles } from "@/features/catalog/components/category-level-tiles";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
@@ -34,7 +34,8 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
   const slug = await routeSlug(params);
-  const trail = findCategoryPath(await getCategoryTree(), slug);
+  const categories = await getCategoryTree();
+  const trail = findCategoryPath(categories, slug);
   const category = trail?.at(-1);
   if (!trail || !category) notFound();
 
@@ -43,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     <div className="flex flex-col gap-3">
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <h1 className="text-xl font-black">{category.name}</h1>
-      <SubcategoryChips categories={category.children} />
+      <CategoryLevelTiles categories={categories} activeSlug={slug} hrefFor={(next) => (next ? `/category/${next}` : "/categories")} />
     </div>
   );
   return (

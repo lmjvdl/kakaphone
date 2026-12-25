@@ -26,6 +26,21 @@ describe("Overlay", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("is drawn in the body, so a blurred ancestor cannot confine it, and gives the scroll back when closed", () => {
+    const { container, rerender } = render(view(onClose));
+    expect(container).not.toContainElement(screen.getByRole("dialog"));
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(view(onClose, false));
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("offers a written way out when asked", () => {
+    render(<Overlay open onClose={onClose} label="search" closeText="انصراف"><p>content</p></Overlay>);
+    onClose.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "انصراف" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("closes when the page changes", () => {
     const { rerender } = render(view(onClose));
     onClose.mockClear();

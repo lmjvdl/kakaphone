@@ -16,6 +16,8 @@ const BUNDLED_LOGOS: Record<string, string> = {
 
 const TILES = {
   default: "h-12 w-16 rounded-xl border border-border bg-surface text-fg-muted",
+  /** Beside a gateway's name in a line of text. */
+  mini: "h-7 w-9 rounded-lg border border-border bg-on-scrim text-surface [&>img]:p-0.5",
   /** Light plate for the dark footer, where dark logos would disappear; multiply melts the white box some logos carry. */
   plate: "h-14 w-full rounded-2xl bg-on-scrim text-surface [&>img]:p-2.5 [&>img]:mix-blend-multiply",
 } as const;
