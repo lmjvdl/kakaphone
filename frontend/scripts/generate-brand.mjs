@@ -68,8 +68,6 @@ async function card(w, h, bg, lockupFile, scale, out) {
   const art = await sharp(`${SRC}/${lockupFile}`, { density: 384 }).resize({ height: Math.round(h * scale) }).png().toBuffer();
   await canvas(w, h, bg).composite([{ input: art, gravity: "center" }]).png().toFile(out);
 }
-await card(1200, 630, INK, "lockup-on-dark.svg", 0.42, `${SITE}/og-image.png`);
-await card(1200, 600, INK, "lockup-on-dark.svg", 0.42, `${SITE}/twitter-image.png`);
 await card(1500, 500, INK, "lockup-on-dark.svg", 0.5, `${KIT}/social/cover-1500x500-dark.png`);
 await card(1500, 500, PAPER, "lockup.svg", 0.5, `${KIT}/social/cover-1500x500-light.png`);
 await card(1920, 1080, INK, "lockup-on-dark.svg", 0.3, `${KIT}/social/wallpaper-1920x1080.png`);
