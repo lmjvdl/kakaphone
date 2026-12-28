@@ -80,3 +80,21 @@ def test_verify_skips_the_bank_when_the_customer_cancelled_or_the_token_differs(
 def test_sign_uses_the_first_24_bytes_of_a_longer_terminal_key() -> None:
     long_key = base64.b64encode(b"0123456789abcdef01234567" + b"EXTRA-IGNORED").decode()
     assert sign("T1;42;10000", long_key) == sign("T1;42;10000", KEY)
+
+
+def test_a_result_code_sent_as_text_is_a_success(gateway, payment) -> None:
+    with patch(HTTP, return_value=_reply({"ResCode": "0", "Token": "TOK", "Description": "ok"})):
+        assert gateway.start(payment, "https://shop/cb").authority == "TOK"
+    with patch(HTTP, return_value=_reply({"ResCode": "0", "OrderId": 42, "Amount": "10000", "RetrivalRefNo": "REF9"})):
+        assert gateway.verify(payment, {"token": "TOK", "ResCode": "0"}).ref_id == "REF9"
+
+
+@pytest.mark.parametrize("body", [{}, {"ResCode": None}, {"ResCode": "1029", "Token": "TOK"}])
+def test_start_rejects_anything_but_zero(gateway, payment, body) -> None:
+    with patch(HTTP, return_value=_reply(body)), pytest.raises(GatewayError):
+        gateway.start(payment, "https://shop/cb")
+
+
+def test_a_success_without_a_token_names_the_fields_it_got(gateway, payment) -> None:
+    with patch(HTTP, return_value=_reply({"ResCode": 0, "Description": "ok"})), pytest.raises(GatewayError, match="Description, ResCode"):
+        gateway.start(payment, "https://shop/cb")
