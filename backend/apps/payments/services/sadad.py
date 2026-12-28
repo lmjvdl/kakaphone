@@ -1,4 +1,5 @@
 import base64
+from collections.abc import Mapping
 
 import httpx
 from cryptography.hazmat.decrepit.ciphers.algorithms import TripleDES
@@ -13,7 +14,7 @@ from apps.payments.services.types import GatewayError, StartResult, VerifyResult
 
 API = "https://sadad.shaparak.ir/VPG/api/v0"
 PURCHASE_URL = "https://sadad.shaparak.ir/VPG/Purchase"
-OK_CODE = 0
+OK_CODE = "0"
 TRIPLE_DES_KEY_BYTES = 24
 
 
@@ -54,18 +55,25 @@ class SadadGateway:
             "LocalDateTime": timezone.localtime().strftime("%m/%d/%Y %I:%M:%S %p"), "ReturnUrl": callback_url,
             "SignData": sign(f"{terminal_id};{order_id};{amount}", key),
         })
-        if body.get("ResCode") != OK_CODE or not body.get("Token"):
+        if not self._succeeded(body):
             raise GatewayError(f"{body.get('ResCode')}: {body.get('Description')}")
+        if not body.get("Token"):
+            raise GatewayError(f"Sadad accepted the request without a token (fields: {', '.join(sorted(body))})")
         return StartResult(str(body["Token"]), f"{PURCHASE_URL}?Token={body['Token']}")
 
     def verify(self, payment: Payment, params: dict[str, str]) -> VerifyResult:
         token = params.get("token") or params.get("Token", "")
-        if str(params.get("ResCode")) != str(OK_CODE) or not token or token != payment.authority:
+        if not self._succeeded(params) or not token or token != payment.authority:
             return VerifyResult(False)
         body = self._call("Advice/Verify", {"Token": token, "SignData": sign(token, self.gateway.terminal_key)})
-        if body.get("ResCode") != OK_CODE or not self._matches(payment, body):
+        if not self._succeeded(body) or not self._matches(payment, body):
             return VerifyResult(False)
         return VerifyResult(True, str(body.get("RetrivalRefNo", "")), "")
+
+    @staticmethod
+    def _succeeded(data: Mapping[str, object]) -> bool:
+        """Sadad sends `ResCode` as a number or as text, so both forms of 0 mean success."""
+        return str(data.get("ResCode")).strip() == OK_CODE
 
     @staticmethod
     def _matches(payment: Payment, body: dict) -> bool:
