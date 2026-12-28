@@ -116,7 +116,6 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] Security and SEO audit fixes (checklist cross-checked with an external review):
   - Refresh tokens are blacklisted after rotation and on logout (`/api/accounts/token/logout/`, called by both logout routes); parallel refreshes of the same token within `JWT_REFRESH_GRACE_SECONDS` (30) share one rotation so concurrent page loads never log users out. Expired blacklist rows are flushed daily by Celery.
   - DRF throttles identify clients by `REMOTE_ADDR` (`NUM_PROXIES=0`); before, a forged `X-Forwarded-For` header reset the login/OTP/anon limits on every request.
-  - Zibal verification also checks that the settled amount (Rial) and `orderId` match the payment.
   - `OTP_FAKE_MODE` outside DEBUG is now an error (`accounts.E001`) in `check --deploy`.
   - New `auditlog` app: every write request to `/api/admin/` (incl. login attempts) is stored with user, method, path, result, IP and user agent (never the body); admin screen `/admin/audit` (permission `auditlog.action.view`), retention `AUDIT_LOG_RETENTION_DAYS` (365) pruned daily.
   - `LOGGING` with a redaction filter (JWTs, Bearer tokens, password/code/token/key values) and `sensitive_post_parameters` on the OTP verify and admin login views.
@@ -160,3 +159,5 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] Storefront: menu and search sheets are portalled out of the header (they were invisible while the page stayed locked), search has a cancel button, the mobile logo sits on the left with menu and search on the right, choosing a category shows its subcategories in place of the root ones, brands are a slider on every size, and the store section is one slim row.
 - [x] Fix: live admin sockets were closed after about 5 idle seconds, because redis-py's default read timeout equals the blocking read of the channel layer; the layer now has its own 30 s `socket_timeout`.
 - [x] Products are soft-deleted (`deleted_at`, separate from `is_active`): only purchase or sale history blocks it, and the «حذف‌شده‌ها» checkbox of the products list shows deleted ones with a restore button.
+- [x] Payment return URLs carry an unguessable token (`/api/payments/callback/<id>/<token>/`). Without it a callback can only settle a payment the gateway confirms, so nobody can cancel other customers' waiting orders by walking the sequential ids.
+- [x] Zibal was removed (kind, client, logo, docs; migration `payments/0017_remove_zibal`); Sadad is the bank card gateway.

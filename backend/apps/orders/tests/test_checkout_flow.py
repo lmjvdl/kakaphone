@@ -7,6 +7,7 @@ from apps.catalog.models import Product
 from apps.orders.models import Order, OrderStatus
 from apps.orders.services.status import expire_pending_orders
 from apps.payments.models import Payment, PaymentStatus
+from apps.payments.services.payment import callback_url
 from apps.sms.models import SmsLog
 
 
@@ -54,7 +55,7 @@ def test_failed_payment_restocks(api, address, product, shipping, gateway) -> No
     fill_cart(api, product, 2)
     data = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json").json()["data"]
     payment = Payment.objects.get(order__number=data["order_number"])
-    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    api.get(f"{callback_url(payment)}?Status=NOK")
     order = Order.objects.get(number=data["order_number"])
     assert order.status == OrderStatus.CANCELLED and Product.objects.get(pk=product.pk).stock == 10
 
@@ -148,7 +149,7 @@ def test_cancelled_order_gives_the_code_use_back(api, address, product, shipping
     fill_cart(api, product)
     data = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json").json()["data"]
     payment = Payment.objects.get(order__number=data["order_number"])
-    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    api.get(f"{callback_url(payment)}?Status=NOK")
     code.refresh_from_db()
     assert code.used_count == 0
     fill_cart(api, product)
@@ -191,11 +192,11 @@ def test_quote_prices_every_payment_method(api, address, product, shipping, sett
     PaymentGateway.objects.all().delete()
     PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f")
     PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="dp", fee_percent=Decimal("9"), fee_note="why")
-    PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="SECRET", is_default=True)
+    PaymentGateway.objects.create(kind=GatewayKind.SADAD, title="sd", merchant_id="SECRET", is_default=True)
     fill_cart(api, product)
     response = api.post("/api/shop/checkout/quote/", {"address_id": address.pk}, format="json")
     base = 160_000 + 4_000 + 40_000
-    assert [(g["kind"], g["fee"], g["total"], g["fee_note"]) for g in response.json()["data"]["gateways"]] == [("zibal", 0, base, ""), ("digipay", 14_760, base + 14_760, "why")]
+    assert [(g["kind"], g["fee"], g["total"], g["fee_note"]) for g in response.json()["data"]["gateways"]] == [("sadad", 0, base, ""), ("digipay", 14_760, base + 14_760, "why")]
     assert "SECRET" not in response.content.decode()
 
 
@@ -206,7 +207,7 @@ def test_test_gateway_stays_first_for_its_allowed_mobiles(api, address, product,
     settings.PAYMENTS_ALLOW_FAKE = False
     PaymentGateway.objects.all().delete()
     PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", test_mobiles=address.user.mobile)
-    PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="m", is_default=True)
+    PaymentGateway.objects.create(kind=GatewayKind.SADAD, title="sd", merchant_id="m", is_default=True)
     fill_cart(api, product)
     data = api.post("/api/shop/checkout/quote/", {"address_id": address.pk}, format="json").json()["data"]
-    assert [g["kind"] for g in data["gateways"]] == ["fake", "zibal"]
+    assert [g["kind"] for g in data["gateways"]] == ["fake", "sadad"]
