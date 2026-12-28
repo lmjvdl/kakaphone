@@ -7,7 +7,6 @@ from apps.common.models import TimeStampedModel
 
 class GatewayKind(models.TextChoices):
     ZARINPAL = "zarinpal", "زرین‌پال"
-    ZIBAL = "zibal", "زیبال"
     DIGIPAY = "digipay", "دیجی‌پی (اعتباری و اقساطی)"
     SADAD = "sadad", "سداد (بانک ملی)"
     SALAMPAY = "salampay", "سلام‌پی"

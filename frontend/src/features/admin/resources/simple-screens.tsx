@@ -31,7 +31,7 @@ const providerKinds = [
   { value: "ippanel", label: "آی‌پی‌پنل" }, { value: "payamito", label: "پیامیتو" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "sadad", label: "سداد (بانک ملی)" }, { value: "salampay", label: "سلام‌پی" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "sadad", label: "سداد (بانک ملی)" }, { value: "salampay", label: "سلام‌پی" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [

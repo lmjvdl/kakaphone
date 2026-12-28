@@ -10,7 +10,6 @@ const BUNDLED_LOGOS: Record<string, string> = {
   digipay: "/brand/digipay.svg",
   salampay: "/brand/salampay.svg",
   zarinpal: "/brand/zarinpal.svg",
-  zibal: "/brand/zibal.svg",
   sadad: "/brand/sadad.svg",
 };
 

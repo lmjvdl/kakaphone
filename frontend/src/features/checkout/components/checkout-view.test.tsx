@@ -17,7 +17,7 @@ const method = { pay_on_delivery: false, needs_coordination: false, note: "" };
 const tipax = { id: 9, title: "تیپاکس پس‌کرایه", amount: 0, pay_on_delivery: true, needs_coordination: false, note: "کرایه موقع تحویل به پیک پرداخت می‌شود." };
 
 const priced = (total: number) => [
-  { id: 3, kind: "zibal", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total, description: "", details: "", fee_note: "" },
+  { id: 3, kind: "sadad", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total, description: "", details: "", fee_note: "" },
   { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00", fee: 90, total: total + 90, description: "", details: "", fee_note: "" },
 ];
 const base = { items_total: 1000, insurance_total: 0, shipping_options: [], shipping_message: null, shipping_needs_coordination: false, shipping_unavailable: false, shipping_pay_on_delivery: false, shipping_cost: null, shipping_provider: null, shipping_provider_id: null, discount_code: "", discount_amount: 0, pickup: null, gateways: priced(1000), total: 1000 };

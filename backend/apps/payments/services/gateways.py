@@ -1,7 +1,6 @@
 import httpx
 from django.conf import settings
 
-from apps.common.money import toman_to_rial
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
 from apps.payments.services.digipay import DigipayGateway
 from apps.payments.services.sadad import SadadGateway
@@ -49,44 +48,6 @@ class ZarinpalGateway:
         return VerifyResult(False)
 
 
-class ZibalGateway:
-    """Zibal REST API (the API only accepts Rial, so stored Toman amounts are converted)."""
-
-    API = "https://gateway.zibal.ir/v1"
-
-    def __init__(self, gateway: PaymentGateway) -> None:
-        self.gateway = gateway
-        self.merchant = "zibal" if gateway.sandbox else gateway.merchant_id
-
-    def start(self, payment: Payment, callback_url: str) -> StartResult:
-        body = _post(f"{self.API}/request", {
-            "merchant": self.merchant, "amount": toman_to_rial(payment.amount), "callbackUrl": callback_url,
-            "orderId": payment.order.number, "mobile": payment.order.receiver_mobile,
-        })
-        if body.get("result") != 100:
-            raise GatewayError(str(body.get("message")))
-        track_id = str(body["trackId"])
-        return StartResult(track_id, f"https://gateway.zibal.ir/start/{track_id}")
-
-    def verify(self, payment: Payment, params: dict[str, str]) -> VerifyResult:
-        if params.get("success") != "1":
-            return VerifyResult(False)
-        body = _post(f"{self.API}/verify", {"merchant": self.merchant, "trackId": payment.authority})
-        if body.get("result") in (100, 201) and self._matches(payment, body):
-            return VerifyResult(True, str(body.get("refNumber", "")), body.get("cardNumber", ""))
-        return VerifyResult(False)
-
-    @staticmethod
-    def _matches(payment: Payment, body: dict) -> bool:
-        """The verified transaction is for this order and settled the full amount (a 201 "already verified" may omit them)."""
-        amount, order_id = body.get("amount"), body.get("orderId")
-        if body.get("result") == 100 and amount is None:
-            return False
-        if amount is not None and int(amount) != toman_to_rial(payment.amount):
-            return False
-        return order_id is None or str(order_id) == payment.order.number
-
-
 class FakeGateway:
     """Development gateway: redirects straight back and always verifies unless Status=NOK."""
 
@@ -102,7 +63,7 @@ class FakeGateway:
 
 
 _GATEWAYS = {
-    GatewayKind.ZARINPAL: ZarinpalGateway, GatewayKind.ZIBAL: ZibalGateway,
+    GatewayKind.ZARINPAL: ZarinpalGateway,
     GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.SADAD: SadadGateway, GatewayKind.SALAMPAY: SalampayGateway, GatewayKind.FAKE: FakeGateway,
 }
 
