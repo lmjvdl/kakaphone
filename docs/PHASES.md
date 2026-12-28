@@ -161,3 +161,4 @@ Direction: editorial "paper, ink and one orange signal" (taken from the logo's d
 - [x] Products are soft-deleted (`deleted_at`, separate from `is_active`): only purchase or sale history blocks it, and the «حذف‌شده‌ها» checkbox of the products list shows deleted ones with a restore button.
 - [x] Payment return URLs carry an unguessable token (`/api/payments/callback/<id>/<token>/`). Without it a callback can only settle a payment the gateway confirms, so nobody can cancel other customers' waiting orders by walking the sequential ids.
 - [x] Zibal was removed (kind, client, logo, docs; migration `payments/0017_remove_zibal`); Sadad is the bank card gateway.
+- [x] Open Graph: every public page has its own 1200x630 card in `public/og` (`npm run og`), one per category; product photos and article covers are framed on request (`/og/product/<slug>`, `/og/article/<slug>`). Listing pages used to lose the share picture because Next.js replaces the layout's `openGraph`.

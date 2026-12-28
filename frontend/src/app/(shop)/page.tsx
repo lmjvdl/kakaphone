@@ -9,12 +9,18 @@ import { HeroSection } from "@/features/home/components/hero-section";
 import { emptyHeroSlide } from "@/features/home/hero-slides";
 import { StoreSection } from "@/features/home/components/store-section";
 import { publicEnv } from "@/lib/env/public";
+import { ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { navigationJsonLd, pageAlternates, siteJsonLd } from "@/lib/seo";
 
+const title = `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه موبایل و لوازم جانبی`;
+const description = `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی موبایل و لوازم جانبی با بهترین قیمت و ارسال سریع.`;
+
 export const metadata: Metadata = {
-  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه موبایل و لوازم جانبی` },
-  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی موبایل و لوازم جانبی با بهترین قیمت و ارسال سریع.`,
+  title: { absolute: title },
+  description,
   alternates: pageAlternates("/"),
+  ...socialMetadata({ title, description, path: "/", image: ogCard("default") }),
 };
 
 /** Newest products asked for; only those with a photo become stories. */

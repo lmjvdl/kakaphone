@@ -105,7 +105,8 @@ npm run dev          # توسعه
 npm run lint && npm run typecheck
 npm test             # vitest (۴۸ تست: schemaها، فرم‌ها، CSP، کامپوننت‌ها، parserهای کمکی)
 npm run build        # بیلد production (standalone)
-npm run brand        # ساخت دوباره‌ی لوگو/آیکن‌ها/تصویر OG از public/brand/logo.svg
+npm run brand        # ساخت دوباره‌ی لوگو و آیکن‌ها
+npm run og           # ساخت دوباره‌ی کارت‌های Open Graph در public/og (به Google Chrome نصب‌شده نیاز دارد)
 ```
 
 قواعد کدنویسی: کامپوننت‌های کوچک و reusable، کامنت فقط انگلیسی، بدون رنگ ثابت، بدون `any`، پیام کاربر فقط از بک‌اند.
@@ -129,3 +130,7 @@ npm run brand        # ساخت دوباره‌ی لوگو/آیکن‌ها/تص�
 ## ۱۵. لایه‌های تمام‌صفحه و سطح دسته‌بندی
 
 `components/ui/overlay.tsx` (منو و جستجو) با portal در `body` رندر می‌شود، چون `backdrop-filter` هدر عنصر `fixed` داخلش را محدود می‌کند. `CategoryLevelTiles` در صفحه‌های محصولات، تخفیف داغ و دسته‌بندی، زیردسته‌های دسته‌ی انتخاب‌شده را به‌جای دسته‌های اصلی نشان می‌دهد.
+
+## ۱۶. تصاویر اشتراک‌گذاری (Open Graph)
+
+همه‌ی کارت‌ها ۱۲۰۰×۶۳۰ و JPEG هستند. کارت‌های ثابت (صفحه‌ها و همه‌ی دسته‌ها) در `public/og` قرار دارند و با `npm run og` از متن‌های `scripts/og/cards.mjs`، فهرست `scripts/og/categories.json`، قالب `scripts/og/template.mjs` و تصویرهای `backend/apps/catalog/seed_media/category-icons` ساخته می‌شوند. عکس محصول و کاور مقاله هنگام درخواست روی قاب برند قرار می‌گیرد (`/og/product/<slug>` و `/og/article/<slug>`، در `lib/og/compose.ts`). برای دسته‌ی جدید یک سطر به `categories.json` و یک تصویر هم‌نام اضافه و دستور را اجرا کنید؛ تا آن زمان کارت دسته‌ی والد نمایش داده می‌شود. متادیتای هر صفحه باید از `listingMetadata` یا `socialMetadata` ساخته شود، چون Next.js شیء `openGraph` صفحه را جایگزین نسخه‌ی layout می‌کند و تصویر پیش‌فرض از دست می‌رود.

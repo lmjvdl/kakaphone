@@ -6,6 +6,7 @@ import { getCategoryTree } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { CategoryLevelTiles } from "@/features/catalog/components/category-level-tiles";
 import { pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
+import { ogCard } from "@/lib/og/cards";
 import { listingMetadata } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = listingMetadata(
   "تخفیف‌های داغ",
   "تخفیف‌دارترین موبایل و لوازم جانبی با قیمت ویژه.",
   "/amazing",
-  false,
+  ogCard("amazing"),
 );
 
 export default async function AmazingPage({ searchParams }: PageProps) {
