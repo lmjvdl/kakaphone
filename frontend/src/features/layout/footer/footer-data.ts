@@ -3,6 +3,8 @@ import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 export interface FooterLink {
   label: string;
   href: string;
+  /** Product picture, set only for best sellers (null when the product has none). */
+  image?: string | null;
 }
 
 export interface FooterColumnData {
@@ -61,7 +63,7 @@ export function buildFooterColumns(categories: CategoryNode[], bestSellers: Prod
     {
       id: "best-sellers",
       title: "پرفروش‌ترین‌ها",
-      links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({ label: p.title, href: `/product/${p.slug}` })),
+      links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({ label: p.title, href: `/product/${p.slug}`, image: p.cover })),
     },
     { id: "service", title: "خدمات مشتریان", links: serviceLinks },
     { id: "account", title: "حساب کاربری", links: accountLinks },
