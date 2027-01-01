@@ -49,7 +49,7 @@ export function WalletsScreen() {
   return (
     <div>
       <PageHeader
-        title="کیف پول مشتریان" description="همه‌ی پرداخت‌های آنلاین اول به کیف پول مشتری می‌نشیند و سفارش از همان‌جا تسویه می‌شود. موجودی فقط با پرداخت، سفارش و برداشت تغییر می‌کند."
+        title="کیف پول مشتریان"
         actions={<Link href="/admin/wallet/withdrawals" className="text-sm font-medium text-primary-ink underline underline-offset-4">درخواست‌های برداشت</Link>}
       />
       <ResourceList endpoint="wallet/wallets/" columns={columns} searchable onRowClick={setViewing} />
@@ -93,7 +93,7 @@ export function WithdrawalsScreen() {
   const paid = decision?.action === "paid";
   return (
     <div>
-      <PageHeader title="درخواست‌های برداشت" description="مبلغ همان لحظه‌ی درخواست از کیف پول کم شده است. پیش از واریز مطمئن شوید حساب به نام خود مشتری است." />
+      <PageHeader title="درخواست‌های برداشت" />
       <ResourceList
         endpoint="wallet/withdrawals/" columns={columns} params={{ status: status || undefined }} searchable
         filters={<FilterSelect label="وضعیت" value={status} options={statuses} onChange={setStatus} />}
